@@ -1,0 +1,25 @@
+from app.config import Settings, get_settings
+
+
+def test_defaults(monkeypatch):
+    for key in ("ENV", "LLM_PROVIDER", "DATABASE_URL"):
+        monkeypatch.delenv(key, raising=False)
+    s = Settings(_env_file=None)
+    assert s.app_name == "GigPilot"
+    assert s.llm_provider == "gemini"
+    assert s.database_url == "sqlite:///./gigpilot.db"
+    assert s.gemini_api_key is None
+
+
+def test_env_overrides(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    s = Settings(_env_file=None)
+    assert s.llm_provider == "groq"
+    assert s.log_level == "DEBUG"
+    assert s.groq_api_key == "test-key"
+
+
+def test_get_settings_is_cached():
+    assert get_settings() is get_settings()
