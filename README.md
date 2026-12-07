@@ -1,5 +1,63 @@
 # GigPilot
 
+[![CI](https://github.com/smshahabdullahwork/gigpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/smshahabdullahwork/gigpilot/actions/workflows/ci.yml)
+
 AI copilot for freelancers: captures jobs from Upwork, Fiverr and LinkedIn, scores them, flags scams, and drafts proposals from your own portfolio.
 
-Work in progress.
+## Why
+
+Freelancers in Pakistan spend hours scrolling job boards and writing proposals that never get read, while scam postings waste even more time. Upwork's RSS feeds are gone, and scraping the sites breaks their terms of service. So GigPilot captures jobs the safe way: a browser extension that reads pages you are already viewing, plus parsing of email alerts.
+
+## Planned features
+
+- Job capture from Upwork, Fiverr and LinkedIn (extension and email alerts)
+- Job scoring against your skills and rates
+- Scam and red-flag detection
+- Proposal drafts grounded in your own portfolio
+- A critic pass, then human approval before anything is sent
+
+## Tech stack
+
+Python, FastAPI, LangGraph, Chroma, Next.js, Chrome MV3 extension. LLM provider is configurable (Gemini, Groq, Anthropic, OpenAI).
+
+## Quick start (backend)
+
+Install [uv](https://docs.astral.sh/uv/) first.
+
+Windows (PowerShell):
+
+```powershell
+cd backend
+uv sync --extra dev
+uv run uvicorn app.main:app --reload
+# or from the repo root: .\tasks.ps1 dev
+```
+
+Mac / Linux:
+
+```bash
+cd backend
+uv sync --extra dev
+uv run uvicorn app.main:app --reload
+# or from the repo root: make dev
+```
+
+Check it: http://127.0.0.1:8000/health
+
+## Project structure
+
+```
+backend/     FastAPI app, tests, config
+web/         Next.js dashboard (placeholder)
+extension/   Chrome MV3 capture extension (placeholder)
+docs/        Architecture notes
+```
+
+## Roadmap
+
+- [x] Day 1: project scaffold, health endpoint, tests, CI
+- [ ] Day 2 onward: database, job model, ingest API, then scoring, red flags, proposals, dashboard (Day 12), extension (Day 15)
+
+## License
+
+MIT
