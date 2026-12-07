@@ -1,0 +1,31 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_name: str = "GigPilot"
+    version: str = "0.1.0"
+    env: Literal["dev", "prod"] = "dev"
+    log_level: str = "INFO"
+
+    llm_provider: str = "gemini"
+    llm_model: str = "gemini-2.0-flash"
+    gemini_api_key: str | None = None
+    groq_api_key: str | None = None
+    anthropic_api_key: str | None = None
+    openai_api_key: str | None = None
+
+    database_url: str = "sqlite:///./gigpilot.db"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
