@@ -17,5 +17,12 @@ npm-debug.log*
 # Env / local
 .env
 .env.*
+!.env.example
 .claude/settings.local.json
 .DS_Store
+
+# Local data
+*.db
+*.sqlite3
+.ruff_cache/
+coverage.xml
