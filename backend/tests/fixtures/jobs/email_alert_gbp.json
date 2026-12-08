@@ -1,0 +1,16 @@
+{
+  "text": "New job matching your saved search \"scraping\"\n\nScrape 5 property listing sites into Google Sheets\nHourly - £20 to £35\nMore than 6 months, 30+ hrs/week\nExpert\nWe track rental prices across the UK. Need a maintainable web scraper using Playwright with a daily schedule and alerts when a site layout changes.\n\nClient: Payment verified · Rated 4.7 out of 5 · £5K+ spent\n\nView job",
+  "llm_reply": "{\"title\": \"Property listings scraper to Google Sheets\", \"skills\": [\"Web Scraping\", \"Playwright\", \"Google Sheets API\"], \"remote\": true, \"client\": {\"country\": \"United Kingdom\"}}",
+  "regex_expected": {
+    "budget": {"type": "hourly", "min": 20.0, "max": 35.0, "currency": "GBP"},
+    "duration": "more than 6 months",
+    "level": "expert",
+    "skills": ["Web Scraping", "Playwright"],
+    "client": {"payment_verified": true, "rating": 4.7}
+  },
+  "expected": {
+    "title": "Property listings scraper to Google Sheets",
+    "skills": ["Web Scraping", "Playwright", "Google Sheets API"],
+    "client": {"country": "United Kingdom"}
+  }
+}

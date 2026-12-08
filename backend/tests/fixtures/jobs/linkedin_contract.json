@@ -1,0 +1,16 @@
+{
+  "text": "Backend Engineer (Contract, Remote)\nNorthwind Health\nLocation: United Kingdom\nOver 100 applicants\n\nAbout the job\nWe are hiring a contract backend engineer to help move our patient portal from Flask to FastAPI. You will work with TypeScript and React folks on the frontend team, write REST endpoints and own our Kubernetes deploys on GCP.\n\nSeniority level\nMid-Senior level\nEmployment type\nContract\n\nEasy Apply",
+  "llm_reply": "{\"title\": \"Backend Engineer (Contract)\", \"budget\": null, \"skills\": [\"Python\", \"Flask\", \"FastAPI\", \"Kubernetes\", \"GCP\"], \"duration\": null, \"level\": \"expert\", \"client\": {\"country\": \"United Kingdom\"}, \"proposals\": null, \"remote\": true}",
+  "regex_expected": {
+    "budget": null,
+    "level": "expert",
+    "proposals": "100+",
+    "skills": ["Flask", "FastAPI", "TypeScript", "React", "GCP", "Kubernetes", "REST API"],
+    "client": {"country": "United Kingdom", "payment_verified": null}
+  },
+  "expected": {
+    "title": "Backend Engineer (Contract)",
+    "skills": ["Flask", "FastAPI", "TypeScript", "React", "GCP", "Kubernetes", "REST API", "Python"],
+    "remote": true
+  }
+}
