@@ -27,8 +27,11 @@ def test_migrations_upgrade_keep_existing_jobs_and_downgrade(monkeypatch, tmp_pa
 
     command.upgrade(cfg, "head")
     with engine.connect() as conn:
-        row = conn.execute(sa.text("SELECT seen_count, last_seen_at FROM job")).one()
+        row = conn.execute(
+            sa.text("SELECT seen_count, last_seen_at, parsed, parsed_with_llm FROM job")
+        ).one()
     assert row.seen_count == 1 and row.last_seen_at is not None
+    assert row.parsed is None and not row.parsed_with_llm
     indexes = {i["name"] for i in sa.inspect(engine).get_indexes("job")}
     assert {"ix_job_platform", "ix_job_created_at", "ix_job_canonical_url"} <= indexes
 

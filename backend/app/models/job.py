@@ -1,5 +1,7 @@
 from datetime import datetime
+from typing import Any
 
+from sqlalchemy import JSON, Column
 from sqlmodel import Field, SQLModel
 
 from app.models._base import utcnow
@@ -17,3 +19,7 @@ class Job(SQLModel, table=True):
     seen_count: int = 1
     created_at: datetime = Field(default_factory=utcnow, index=True)
     last_seen_at: datetime = Field(default_factory=utcnow)
+    # ParsedJob as JSON; kept loose here so the parser schema can evolve without migrations.
+    parsed: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
+    parsed_at: datetime | None = None
+    parsed_with_llm: bool = False
