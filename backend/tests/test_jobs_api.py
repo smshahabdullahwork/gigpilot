@@ -1,0 +1,40 @@
+UPWORK_TEXT = (
+    "Python developer for data pipeline\n"
+    "Hourly: $25-$40\nIntermediate\n6 Connects to submit a proposal\n"
+    "Payment method verified\nProposals: 5 to 10"
+)
+
+
+def test_post_job_creates_record(client):
+    resp = client.post("/jobs", json={"raw_text": UPWORK_TEXT})
+    assert resp.status_code == 201
+    body = resp.json()
+    assert body["id"] > 0
+    assert body["platform"] == "upwork"
+    assert body["title"] == "Python developer for data pipeline"
+    assert body["url"] is None
+
+
+def test_post_same_job_twice_returns_existing(client):
+    first = client.post("/jobs", json={"raw_text": UPWORK_TEXT}).json()
+    resp = client.post(
+        "/jobs", json={"raw_text": UPWORK_TEXT + "\n", "url": "https://upwork.com/jobs/~01a"}
+    )
+    assert resp.status_code == 200
+    assert resp.json()["id"] == first["id"]
+
+
+def test_post_job_keeps_original_url_and_detects_platform(client):
+    url = "https://www.linkedin.com/jobs/view/4012345678/?trk=abc"
+    body = client.post(
+        "/jobs", json={"raw_text": "Backend engineer, remote, Python and AWS", "url": url}
+    ).json()
+    assert body["url"] == url
+    assert body["platform"] == "linkedin"
+
+
+def test_post_job_validation_errors(client):
+    assert client.post("/jobs", json={"raw_text": "short"}).status_code == 422
+    assert client.post("/jobs", json={}).status_code == 422
+    bad_platform = {"raw_text": UPWORK_TEXT, "platform": "craigslist"}
+    assert client.post("/jobs", json=bad_platform).status_code == 422
