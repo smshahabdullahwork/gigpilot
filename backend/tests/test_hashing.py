@@ -19,3 +19,19 @@ def test_content_hash_is_stable_across_formatting():
 
 def test_content_hash_differs_for_different_jobs():
     assert content_hash("Build a scraper") != content_hash("Build a dashboard")
+
+
+def test_content_hash_ignores_lines_that_change_between_views():
+    first = "FastAPI backend\nPosted 2 hours ago\nProposals: 5 to 10\nBudget: $500"
+    later = (
+        "FastAPI backend\nPosted 1 day ago\nProposals: 20 to 50\n"
+        "Last viewed by client: 3 hours ago\nInterviewing: 2\nBudget: $500"
+    )
+    assert content_hash(first) == content_hash(later)
+
+
+def test_strip_volatile_lines_keeps_real_content():
+    from app.ingest.hashing import strip_volatile_lines
+
+    text = "Need proposals reviewed weekly\n34 applicants\n5 minutes ago"
+    assert strip_volatile_lines(text).strip() == "Need proposals reviewed weekly"
