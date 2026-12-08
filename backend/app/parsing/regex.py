@@ -57,6 +57,29 @@ def extract_level(text: str) -> ExperienceLevel | None:
     return None
 
 
+_DURATION_BUCKET = re.compile(
+    r"\b(less than (?:a|1) month|1 to 3 months|3 to 6 months|more than 6 months)\b",
+    re.IGNORECASE,
+)
+_DURATION_FREE = re.compile(
+    r"\b(?:duration|timeline|deadline)\s*[:\-]?\s*(?:of\s+|is\s+|within\s+)?"
+    r"(\d+\s*(?:-|to)?\s*\d*\s*(?:day|week|month)s?)\b",
+    re.IGNORECASE,
+)
+
+
+def extract_duration(text: str) -> str | None:
+    """Return Upwork's duration bucket, or a free-form ``Duration: 2 weeks`` value."""
+    bucket = _DURATION_BUCKET.search(text)
+    if bucket:
+        value = bucket.group(1).lower()
+        return "less than 1 month" if value.startswith("less") else value
+    free = _DURATION_FREE.search(text)
+    if free:
+        return re.sub(r"\s+", " ", free.group(1).lower()).strip()
+    return None
+
+
 def parse_money(token: str) -> tuple[float, str]:
     """``"$1.5k"`` -> ``(1500.0, "USD")``; ``"Rs. 50,000"`` -> ``(50000.0, "PKR")``."""
     match = _MONEY_PARTS.search(token)

@@ -99,3 +99,21 @@ def test_upwork_tier_line_beats_words_in_the_description():
 
     text = "Help our senior team ship faster.\n\nEntry level\nProject type: one-time"
     assert extract_level(text) == "entry"
+
+
+@pytest.mark.parametrize(
+    ("text", "duration"),
+    [
+        ("Hourly\nMore than 6 months\n30+ hrs/week", "more than 6 months"),
+        ("1 to 3 months, Less than 30 hrs/week", "1 to 3 months"),
+        ("Less than a month", "less than 1 month"),
+        ("Duration: 2 weeks", "2 weeks"),
+        ("Timeline is 10 days", "10 days"),
+        ("Deadline: 3-4  weeks", "3-4 weeks"),
+        ("No rush", None),
+    ],
+)
+def test_extract_duration(text, duration):
+    from app.parsing.regex import extract_duration
+
+    assert extract_duration(text) == duration
