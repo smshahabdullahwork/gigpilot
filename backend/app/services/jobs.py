@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, func, or_, select
@@ -37,6 +38,11 @@ def find_duplicate(session: Session, digest: str, canonical_url: str | None) -> 
     return session.exec(select(Job).where(or_(*conditions))).first()
 
 
+class JobSort(StrEnum):
+    NEWEST = "newest"
+    LAST_SEEN = "last_seen"
+
+
 @dataclass
 class JobFilters:
     platform: Platform | None = None
@@ -46,9 +52,13 @@ class JobFilters:
 
 
 def list_jobs(
-    session: Session, filters: JobFilters, limit: int = 20, offset: int = 0
+    session: Session,
+    filters: JobFilters,
+    limit: int = 20,
+    offset: int = 0,
+    sort: JobSort = JobSort.NEWEST,
 ) -> tuple[list[Job], int]:
-    """Return one page of jobs, newest first, plus the total that match."""
+    """Return one page of jobs plus the total that match."""
     query = select(Job)
     if filters.platform is not None:
         query = query.where(Job.platform == filters.platform.value)
@@ -61,9 +71,9 @@ def list_jobs(
         pattern = f"%{term}%"
         query = query.where(or_(Job.title.ilike(pattern), Job.raw_text.ilike(pattern)))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
-    page = session.exec(
-        query.order_by(Job.created_at.desc(), Job.id.desc()).offset(offset).limit(limit)
-    ).all()
+    # Jobs that keep showing up in alerts are often still open, so they can float up.
+    key = Job.last_seen_at if sort is JobSort.LAST_SEEN else Job.created_at
+    page = session.exec(query.order_by(key.desc(), Job.id.desc()).offset(offset).limit(limit)).all()
     return list(page), total
 
 

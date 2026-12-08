@@ -8,7 +8,7 @@ from app.db import get_session
 from app.ingest.platforms import Platform
 from app.models import Job
 from app.schemas.jobs import JobCreate, JobPage, JobRead
-from app.services.jobs import JobFilters, ingest_job, list_jobs
+from app.services.jobs import JobFilters, JobSort, ingest_job, list_jobs
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -29,6 +29,7 @@ def get_jobs(
     q: Annotated[str | None, Query(max_length=200, description="Words to match")] = None,
     since: Annotated[datetime | None, Query(description="Captured at or after")] = None,
     until: Annotated[datetime | None, Query(description="Captured before")] = None,
+    sort: JobSort = JobSort.NEWEST,
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> JobPage:
@@ -37,7 +38,7 @@ def get_jobs(
     if since and until and since >= until:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "since must be before until")
     filters = JobFilters(platform=platform, q=q, since=since, until=until)
-    items, total = list_jobs(session, filters, limit=limit, offset=offset)
+    items, total = list_jobs(session, filters, limit=limit, offset=offset, sort=sort)
     return JobPage(
         items=[JobRead.model_validate(j) for j in items], total=total, limit=limit, offset=offset
     )

@@ -131,3 +131,24 @@ def test_get_unknown_job_is_404(client):
     resp = client.get("/jobs/9999")
     assert resp.status_code == 404
     assert resp.json()["detail"] == "job not found"
+
+
+def test_list_jobs_sorted_by_last_seen(client, db):
+    from datetime import UTC, datetime
+
+    from app.models import Job
+
+    ids = _seed(client, 3)
+    # Set times by hand: the Windows clock can give three quick inserts the same stamp.
+    for job_id, minute in zip(ids, (1, 2, 3), strict=True):
+        job = db.get(Job, job_id)
+        job.created_at = job.last_seen_at = datetime(2026, 12, 1, 9, minute, tzinfo=UTC)
+        db.add(job)
+    db.get(Job, ids[0]).last_seen_at = datetime(2026, 12, 2, tzinfo=UTC)
+    db.commit()
+
+    by_seen = client.get("/jobs", params={"sort": "last_seen"}).json()["items"]
+    assert by_seen[0]["id"] == ids[0]
+    newest = client.get("/jobs").json()["items"]
+    assert newest[0]["id"] == ids[-1]
+    assert client.get("/jobs", params={"sort": "random"}).status_code == 422
