@@ -40,3 +40,23 @@ def test_same_job_from_two_links_compares_equal():
 )
 def test_upwork_links_collapse_to_job_id(raw):
     assert normalize_url(raw) == "https://upwork.com/jobs/~01abc123"
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "https://www.linkedin.com/jobs/view/4012345678/",
+        "https://www.linkedin.com/jobs/view/python-developer-at-acme-4012345678?trk=public",
+        "https://www.linkedin.com/jobs/search/?currentJobId=4012345678&keywords=python",
+        "https://www.linkedin.com/jobs/collections/recommended/?currentJobId=4012345678",
+    ],
+)
+def test_linkedin_links_collapse_to_job_id(raw):
+    assert normalize_url(raw) == "https://linkedin.com/jobs/view/4012345678"
+
+
+def test_linkedin_search_without_job_keeps_query():
+    assert (
+        normalize_url("https://www.linkedin.com/jobs/search/?keywords=python")
+        == "https://linkedin.com/jobs/search?keywords=python"
+    )
