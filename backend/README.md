@@ -67,5 +67,6 @@ GET /jobs?platform=upwork&q=django api&since=2026-12-01&until=2026-12-08&limit=2
 GET /jobs/{id}
 ```
 
-The list is newest first and returns `{items, total, limit, offset}`. `q` matches every
-word against the title and text. `limit` is 1-100.
+The list is newest first (or `sort=last_seen` to float up jobs that keep reappearing in
+alerts) and returns `{items, total, limit, offset}`. `q` matches every word against the
+title and text. `limit` is 1-100.
