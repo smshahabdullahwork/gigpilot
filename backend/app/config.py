@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None
     openai_api_key: str | None = None
 
+    # Use the LLM when parsing jobs. Off means regex-only parsing: free and offline.
+    parse_with_llm: bool = True
+
     database_url: str = "sqlite:///./gigpilot.db"
     # Create missing tables at startup. Handy for local SQLite; use Alembic in prod.
     db_auto_create: bool = True

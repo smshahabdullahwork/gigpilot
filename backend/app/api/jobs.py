@@ -4,16 +4,26 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlmodel import Session
 
+from app.config import get_settings
 from app.db import get_session
 from app.ingest.platforms import Platform
+from app.llm import LLMClient, get_llm_client
 from app.models import Job
 from app.schemas.jobs import JobCreate, JobPage, JobRead
-from app.services.jobs import JobFilters, JobSort, ingest_job, list_jobs
+from app.services.jobs import JobFilters, JobSort, ingest_job, list_jobs, parse_and_store
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 SessionDep = Annotated[Session, Depends(get_session)]
 MAX_PAGE = 100
+
+
+def get_parser_llm() -> LLMClient | None:
+    """LLM used for parsing, or None for regex-only. Overridden in tests."""
+    return get_llm_client() if get_settings().parse_with_llm else None
+
+
+ParserLLMDep = Annotated[LLMClient | None, Depends(get_parser_llm)]
 
 
 def _as_utc(value: datetime | None) -> datetime | None:
@@ -64,3 +74,15 @@ def create_job(data: JobCreate, response: Response, session: SessionDep) -> JobR
     if not result.created:
         response.status_code = status.HTTP_200_OK
     return JobRead.model_validate(result.job)
+
+
+@router.post(
+    "/{job_id}/parse", response_model=JobRead, responses={404: {"description": "No such job"}}
+)
+def parse_job_fields(job_id: int, session: SessionDep, llm: ParserLLMDep) -> JobRead:
+    """Extract budget, skills, level, duration and client stats. Safe to call again."""
+    job = session.get(Job, job_id)
+    if job is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "job not found")
+    parse_and_store(session, job, llm)
+    return JobRead.model_validate(job)

@@ -159,3 +159,56 @@ def test_new_job_is_not_parsed_yet(client):
     assert body["parsed"] is None
     assert body["parsed_at"] is None
     assert body["parsed_with_llm"] is False
+
+
+def _use_fake_llm(client, replies):
+    from app.api.jobs import get_parser_llm
+    from app.llm import FakeProvider, LLMClient
+
+    fake = FakeProvider(replies)
+    client.app.dependency_overrides[get_parser_llm] = lambda: LLMClient("fake", "t", fake=fake)
+    return fake
+
+
+def test_parse_job_endpoint_stores_merged_fields(client):
+    fake = _use_fake_llm(client, ['{"title": "Data pipeline in Python", "remote": true}'])
+    job = client.post("/jobs", json={"raw_text": UPWORK_TEXT}).json()
+    resp = client.post(f"/jobs/{job['id']}/parse")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["parsed_with_llm"] is True
+    assert body["title"] == "Data pipeline in Python"
+    parsed = body["parsed"]
+    assert parsed["budget"]["type"] == "hourly" and parsed["budget"]["max"] == 40
+    assert parsed["level"] == "intermediate"
+    assert parsed["connects"] == 6
+    assert parsed["client"]["payment_verified"] is True
+    assert parsed["remote"] is True
+    assert len(fake.calls) == 1
+    assert client.get(f"/jobs/{job['id']}").json()["parsed"] == parsed
+
+
+def test_parse_job_endpoint_falls_back_to_regex(client):
+    _use_fake_llm(client, ["not json"])
+    job = client.post("/jobs", json={"raw_text": UPWORK_TEXT}).json()
+    body = client.post(f"/jobs/{job['id']}/parse").json()
+    assert body["parsed_with_llm"] is False
+    assert body["parsed"]["budget"]["min"] == 25
+
+
+def test_parse_unknown_job_is_404(client):
+    _use_fake_llm(client, ["{}"])
+    assert client.post("/jobs/404/parse").status_code == 404
+
+
+def test_parser_llm_respects_setting(monkeypatch):
+    from app.api.jobs import get_parser_llm
+
+    monkeypatch.setenv("PARSE_WITH_LLM", "false")
+    assert get_parser_llm() is None
+    monkeypatch.setenv("PARSE_WITH_LLM", "true")
+    monkeypatch.setenv("LLM_PROVIDER", "fake")
+    from app.config import get_settings
+
+    get_settings.cache_clear()
+    assert get_parser_llm().provider == "fake"
