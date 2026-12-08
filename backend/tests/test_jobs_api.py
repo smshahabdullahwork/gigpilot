@@ -21,7 +21,11 @@ def test_post_same_job_twice_returns_existing(client):
         "/jobs", json={"raw_text": UPWORK_TEXT + "\n", "url": "https://upwork.com/jobs/~01a"}
     )
     assert resp.status_code == 200
-    assert resp.json()["id"] == first["id"]
+    again = resp.json()
+    assert again["id"] == first["id"]
+    assert again["seen_count"] == 2
+    assert again["canonical_url"] == "https://upwork.com/jobs/~01a"
+    assert again["last_seen_at"] >= first["last_seen_at"]
 
 
 def test_post_job_keeps_original_url_and_detects_platform(client):

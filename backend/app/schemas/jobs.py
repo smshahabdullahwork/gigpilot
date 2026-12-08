@@ -40,9 +40,12 @@ class JobRead(BaseModel):
     title: str | None
     raw_text: str
     url: str | None
+    canonical_url: str | None
     platform: str | None
     content_hash: str | None
+    seen_count: int
     created_at: datetime
+    last_seen_at: datetime
 
 
 class JobPage(BaseModel):
