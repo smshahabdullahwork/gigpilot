@@ -66,3 +66,23 @@ def test_different_jobs_are_kept_apart(session):
     other = ingest_job(session, JobCreate(raw_text="Design a logo for a coffee shop brand please"))
     assert other.created
     assert len(session.exec(select(Job)).all()) == 2
+
+
+def test_title_is_derived_from_first_line(session):
+    job = ingest_job(session, JobCreate(raw_text="\n\n  Senior Django dev  \n" + TEXT)).job
+    assert job.title == "Senior Django dev"
+
+
+def test_explicit_title_wins(session):
+    job = ingest_job(session, JobCreate(raw_text=TEXT, title="Booking API")).job
+    assert job.title == "Booking API"
+
+
+def test_long_first_line_is_cut_on_a_word():
+    from app.services.jobs import TITLE_MAX, derive_title
+
+    line = "Build " + "scalable " * 40
+    title = derive_title(line)
+    assert title.endswith("...")
+    assert len(title) <= TITLE_MAX + 3
+    assert "scalab..." not in title

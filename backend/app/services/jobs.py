@@ -9,6 +9,17 @@ from app.models import Job
 from app.models._base import utcnow
 from app.schemas.jobs import JobCreate
 
+TITLE_MAX = 120
+
+
+def derive_title(raw_text: str) -> str:
+    """Use the first non-empty line as the title, trimmed on a word boundary."""
+    first = next((line.strip() for line in raw_text.splitlines() if line.strip()), "")
+    if len(first) <= TITLE_MAX:
+        return first
+    cut = first[:TITLE_MAX].rsplit(" ", 1)[0]
+    return cut.rstrip(" ,.;:-") + "..."
+
 
 @dataclass
 class IngestResult:
@@ -43,7 +54,7 @@ def ingest_job(session: Session, data: JobCreate) -> IngestResult:
 
     job = Job(
         raw_text=data.raw_text,
-        title=data.title,
+        title=data.title or derive_title(data.raw_text),
         url=data.url,
         canonical_url=canonical,
         platform=(data.platform or detect_platform(data.raw_text, data.url)).value,
