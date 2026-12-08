@@ -3,7 +3,11 @@
 import json
 import re
 
+from pydantic import ValidationError
+
+from app.llm import LLMClient
 from app.parsing.schema import ParsedJob
+from app.parsing.skills import canonical_skill
 
 MAX_PROMPT_CHARS = 12_000
 
@@ -62,3 +66,36 @@ def build_prompt(text: str, hints: ParsedJob | None = None) -> str:
                 + json.dumps(known, sort_keys=True)
             )
     return "\n\n".join(parts)
+
+
+def _clean(data: dict) -> dict:
+    """Drop what the model made up outside the schema and normalise skill names."""
+    allowed = set(ParsedJob.model_fields)
+    cleaned = {k: v for k, v in data.items() if k in allowed and v is not None}
+    budget = cleaned.get("budget")
+    if not isinstance(budget, dict) or budget.get("type") not in ("fixed", "hourly"):
+        cleaned.pop("budget", None)
+    if isinstance(cleaned.get("client"), dict):
+        cleaned["client"] = {k: v for k, v in cleaned["client"].items() if v is not None}
+    else:
+        cleaned.pop("client", None)
+    skills = cleaned.get("skills")
+    if isinstance(skills, list):
+        seen: dict[str, None] = {}
+        for s in skills:
+            if isinstance(s, str) and s.strip():
+                seen.setdefault(canonical_skill(s), None)
+        cleaned["skills"] = list(seen)
+    else:
+        cleaned.pop("skills", None)
+    return cleaned
+
+
+def llm_extract(text: str, client: LLMClient, hints: ParsedJob | None = None) -> ParsedJob:
+    """One LLM call -> validated ParsedJob. Raises ParseError if the reply is unusable."""
+    reply = client.complete(build_prompt(text, hints), system=SYSTEM_PROMPT)
+    data = _clean(extract_json(reply.text))
+    try:
+        return ParsedJob.model_validate(data)
+    except ValidationError as exc:
+        raise ParseError(f"LLM reply did not match the schema: {exc.error_count()} errors") from exc

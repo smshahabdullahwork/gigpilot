@@ -44,3 +44,54 @@ def test_build_prompt_skips_empty_hints_and_truncates_long_text():
     assert "[truncated]" in prompt
     assert "already read" not in prompt
     assert len(prompt) < MAX_PROMPT_CHARS + 100
+
+
+def _client(reply):
+    from app.llm import FakeProvider, LLMClient
+
+    return LLMClient("fake", "test", fake=FakeProvider([reply]))
+
+
+def test_llm_extract_validates_and_normalises():
+    from app.parsing.llm import llm_extract
+
+    reply = """```json
+    {"title": "Booking API", "budget": {"type": "fixed", "min": 800, "max": 800},
+     "skills": ["postgres", "FastAPI", "PostgreSQL", " ", 5], "level": "expert",
+     "client": {"payment_verified": true, "rating": "4.8", "country": null},
+     "remote": true, "confidence": 0.9}
+    ```"""
+    parsed = llm_extract("job text", _client(reply))
+    assert parsed.title == "Booking API"
+    assert parsed.budget.min == 800
+    assert parsed.skills == ["PostgreSQL", "FastAPI"]
+    assert parsed.client.rating == 4.8 and parsed.client.country is None
+    assert parsed.remote is True
+
+
+def test_llm_extract_drops_budget_without_type_and_bad_shapes():
+    from app.parsing.llm import llm_extract
+
+    reply = '{"budget": {"min": 10}, "client": "unknown", "skills": "python"}'
+    parsed = llm_extract("job text", _client(reply))
+    assert parsed.budget is None
+    assert parsed.skills == []
+
+
+def test_llm_extract_sends_system_prompt_and_hints():
+    from app.llm import FakeProvider, LLMClient
+    from app.parsing.llm import SYSTEM_PROMPT, llm_extract
+    from app.parsing.schema import ParsedJob
+
+    fake = FakeProvider(["{}"])
+    llm_extract("job text", LLMClient("fake", "t", fake=fake), ParsedJob(connects=8))
+    system, user = fake.calls[0]
+    assert system == {"role": "system", "content": SYSTEM_PROMPT}
+    assert '"connects": 8' in user["content"]
+
+
+def test_llm_extract_raises_on_schema_mismatch():
+    from app.parsing.llm import llm_extract
+
+    with pytest.raises(ParseError):
+        llm_extract("job text", _client('{"level": "wizard"}'))
