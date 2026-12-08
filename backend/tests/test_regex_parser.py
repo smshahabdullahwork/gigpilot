@@ -45,3 +45,32 @@ def test_hourly_wins_over_a_budget_line():
     # Upwork shows "Hourly" jobs with a separate project budget line sometimes.
     budget = extract_budget("Hourly: $30-$50\nProject budget: $2,000")
     assert budget.type == BudgetType.HOURLY
+
+
+@pytest.mark.parametrize(
+    ("text", "amount", "currency"),
+    [
+        ("Budget: $1.5k", 1500, "USD"),
+        ("Budget: US$ 800", 800, "USD"),
+        ("Budget: £250", 250, "GBP"),
+        ("Est. budget: €3,000", 3000, "EUR"),
+        ("Budget: PKR 50,000", 50000, "PKR"),
+        ("Budget: Rs. 25000", 25000, "PKR"),
+    ],
+)
+def test_extract_budget_currencies(text, amount, currency):
+    budget = extract_budget(text)
+    assert budget.min == amount
+    assert budget.currency == currency
+
+
+def test_hourly_range_keeps_currency():
+    budget = extract_budget("Hourly: £20 - £35")
+    assert (budget.min, budget.max, budget.currency) == (20, 35, "GBP")
+
+
+def test_parse_money_rejects_plain_numbers():
+    from app.parsing.regex import parse_money
+
+    with pytest.raises(ValueError):
+        parse_money("500")
