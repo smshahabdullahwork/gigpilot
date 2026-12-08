@@ -154,11 +154,19 @@ def test_list_jobs_sorted_by_last_seen(client, db):
     assert client.get("/jobs", params={"sort": "random"}).status_code == 422
 
 
-def test_new_job_is_not_parsed_yet(client):
+def test_new_job_is_not_parsed_when_ingest_parsing_is_off(client, monkeypatch):
+    _set_env(monkeypatch, "PARSE_ON_INGEST", "off")
     body = client.post("/jobs", json={"raw_text": UPWORK_TEXT}).json()
     assert body["parsed"] is None
     assert body["parsed_at"] is None
     assert body["parsed_with_llm"] is False
+
+
+def _set_env(monkeypatch, name, value):
+    from app.config import get_settings
+
+    monkeypatch.setenv(name, value)
+    get_settings.cache_clear()
 
 
 def _use_fake_llm(client, replies):
@@ -212,3 +220,22 @@ def test_parser_llm_respects_setting(monkeypatch):
 
     get_settings.cache_clear()
     assert get_parser_llm().provider == "fake"
+
+
+def test_new_job_gets_regex_fields_by_default(client):
+    fake = _use_fake_llm(client, ["{}"])
+    body = client.post("/jobs", json={"raw_text": UPWORK_TEXT}).json()
+    assert body["parsed"]["budget"]["min"] == 25
+    assert body["parsed_with_llm"] is False
+    assert fake.calls == []
+
+
+def test_ingest_can_run_the_llm_parse(client, monkeypatch):
+    _set_env(monkeypatch, "PARSE_ON_INGEST", "llm")
+    fake = _use_fake_llm(client, ['{"title": "Pipeline work"}'])
+    body = client.post("/jobs", json={"raw_text": UPWORK_TEXT}).json()
+    assert body["parsed_with_llm"] is True
+    assert body["title"] == "Pipeline work"
+    # A duplicate capture must not pay for a second LLM call.
+    client.post("/jobs", json={"raw_text": UPWORK_TEXT})
+    assert len(fake.calls) == 1

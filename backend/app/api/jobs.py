@@ -68,11 +68,17 @@ def get_job(job_id: int, session: SessionDep) -> JobRead:
     status_code=status.HTTP_201_CREATED,
     responses={200: {"description": "Job was already captured; the existing record is returned"}},
 )
-def create_job(data: JobCreate, response: Response, session: SessionDep) -> JobRead:
+def create_job(
+    data: JobCreate, response: Response, session: SessionDep, llm: ParserLLMDep
+) -> JobRead:
     """Capture a job from raw text and an optional link. Re-captures are deduped."""
     result = ingest_job(session, data)
     if not result.created:
         response.status_code = status.HTTP_200_OK
+    else:
+        mode = get_settings().parse_on_ingest
+        if mode != "off":
+            parse_and_store(session, result.job, llm if mode == "llm" else None)
     return JobRead.model_validate(result.job)
 
 

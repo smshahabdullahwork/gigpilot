@@ -25,6 +25,8 @@ class Settings(BaseSettings):
 
     # Use the LLM when parsing jobs. Off means regex-only parsing: free and offline.
     parse_with_llm: bool = True
+    # What to parse when a new job is captured: nothing, the free regex pass, or regex + LLM.
+    parse_on_ingest: Literal["off", "regex", "llm"] = "regex"
 
     database_url: str = "sqlite:///./gigpilot.db"
     # Create missing tables at startup. Handy for local SQLite; use Alembic in prod.
