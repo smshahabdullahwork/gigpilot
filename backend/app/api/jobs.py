@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -15,6 +15,12 @@ SessionDep = Annotated[Session, Depends(get_session)]
 MAX_PAGE = 100
 
 
+def _as_utc(value: datetime | None) -> datetime | None:
+    if value is None or value.tzinfo is not None:
+        return value
+    return value.replace(tzinfo=UTC)
+
+
 @router.get("", response_model=JobPage)
 def get_jobs(
     session: SessionDep,
@@ -26,6 +32,7 @@ def get_jobs(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> JobPage:
     """List captured jobs, newest first."""
+    since, until = _as_utc(since), _as_utc(until)
     if since and until and since >= until:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "since must be before until")
     filters = JobFilters(platform=platform, q=q, since=since, until=until)
