@@ -150,3 +150,20 @@ def test_extract_client_rating(text, rating, reviews):
     stats = extract_client(text)
     assert stats.rating == rating
     assert stats.reviews == reviews
+
+
+@pytest.mark.parametrize(
+    ("text", "spent", "hires"),
+    [
+        ("$10K+ total spent\n15 hires, 3 active", 10_000, 15),
+        ("$1.2M total spent\n230 hires", 1_200_000, 230),
+        ("$450 total spent\n1 hire", 450, 1),
+        ("$0 total spent", 0, None),
+    ],
+)
+def test_extract_client_spend_and_hires(text, spent, hires):
+    from app.parsing.regex import extract_client
+
+    stats = extract_client(text)
+    assert stats.total_spent == spent
+    assert stats.hires == hires

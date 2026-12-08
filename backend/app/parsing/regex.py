@@ -88,6 +88,16 @@ _RATING = re.compile(
 )
 
 
+_SPENT = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s?([kKmM])?\+?\s*total spent", re.IGNORECASE)
+_HIRES = re.compile(r"\b(\d[\d,]*)\s+hires?\b", re.IGNORECASE)
+
+
+def _spent(match: re.Match[str]) -> float:
+    amount = float(match.group(1).replace(",", ""))
+    scale = {"k": 1_000, "m": 1_000_000}.get((match.group(2) or "").lower(), 1)
+    return amount * scale
+
+
 def extract_client(text: str) -> ClientStats:
     stats = ClientStats()
     payment = _PAYMENT.search(text)
@@ -100,6 +110,12 @@ def extract_client(text: str) -> ClientStats:
             if match.group(2):
                 stats.reviews = int(match.group(2).replace(",", ""))
             break
+    spent = _SPENT.search(text)
+    if spent:
+        stats.total_spent = _spent(spent)
+    hires = _HIRES.search(text)
+    if hires:
+        stats.hires = int(hires.group(1).replace(",", ""))
     return stats
 
 
