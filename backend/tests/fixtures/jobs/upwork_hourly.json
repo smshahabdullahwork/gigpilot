@@ -1,0 +1,17 @@
+{
+  "text": "Python developer for FastAPI booking backend\nPosted 3 hours ago\nWorldwide\n\nWe run a chain of physiotherapy clinics and need a booking API. Patients book slots, staff manage calendars. Postgres, Docker, deployed on AWS. Stripe for deposits.\n\nHourly: $25.00-$40.00\n1 to 3 months\nLess than 30 hrs/week\nIntermediate\nI am looking for a mix of experience and value\n\nSkills and Expertise\nFastAPI\nPostgreSQL\nDocker\n\nActivity on this job\nProposals: 10 to 15\nInterviewing: 2\nSend a proposal for: 16 Connects\n\nAbout the client\nPayment method verified\n4.9 of 31 reviews\nUnited States\nAustin 4:12 AM\n$20K+ total spent\n42 hires, 5 active",
+  "llm_reply": "```json\n{\"title\": \"FastAPI booking backend for physio clinics\", \"budget\": {\"type\": \"hourly\", \"min\": 25, \"max\": 40}, \"skills\": [\"FastAPI\", \"PostgreSQL\", \"Docker\", \"AWS\", \"Stripe\"], \"duration\": \"1 to 3 months\", \"level\": \"intermediate\", \"client\": {\"payment_verified\": true, \"rating\": 4.9, \"reviews\": 31, \"total_spent\": 20000, \"hires\": 42, \"country\": \"United States\"}, \"proposals\": \"10 to 15\", \"connects\": 16, \"remote\": true}\n```",
+  "regex_expected": {
+    "budget": {"type": "hourly", "min": 25.0, "max": 40.0, "currency": "USD"},
+    "duration": "1 to 3 months",
+    "level": "intermediate",
+    "proposals": "10 to 15",
+    "connects": 16,
+    "client": {"payment_verified": true, "rating": 4.9, "reviews": 31, "total_spent": 20000.0, "hires": 42, "country": "United States"}
+  },
+  "expected": {
+    "title": "FastAPI booking backend for physio clinics",
+    "skills": ["Python", "FastAPI", "PostgreSQL", "AWS", "Docker", "Stripe"],
+    "remote": true
+  }
+}
