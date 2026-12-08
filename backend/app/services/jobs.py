@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from sqlmodel import Session, or_, select
+from sqlmodel import Session, func, or_, select
 
 from app.ingest.hashing import content_hash
 from app.ingest.platforms import detect_platform
@@ -33,6 +33,23 @@ def find_duplicate(session: Session, digest: str, canonical_url: str | None) -> 
     if canonical_url:
         conditions.append(Job.canonical_url == canonical_url)
     return session.exec(select(Job).where(or_(*conditions))).first()
+
+
+@dataclass
+class JobFilters:
+    pass
+
+
+def list_jobs(
+    session: Session, filters: JobFilters, limit: int = 20, offset: int = 0
+) -> tuple[list[Job], int]:
+    """Return one page of jobs, newest first, plus the total that match."""
+    query = select(Job)
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
+    page = session.exec(
+        query.order_by(Job.created_at.desc(), Job.id.desc()).offset(offset).limit(limit)
+    ).all()
+    return list(page), total
 
 
 def ingest_job(session: Session, data: JobCreate) -> IngestResult:

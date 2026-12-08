@@ -1,15 +1,29 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlmodel import Session
 
 from app.db import get_session
-from app.schemas.jobs import JobCreate, JobRead
-from app.services.jobs import ingest_job
+from app.schemas.jobs import JobCreate, JobPage, JobRead
+from app.services.jobs import JobFilters, ingest_job, list_jobs
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 SessionDep = Annotated[Session, Depends(get_session)]
+MAX_PAGE = 100
+
+
+@router.get("", response_model=JobPage)
+def get_jobs(
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> JobPage:
+    """List captured jobs, newest first."""
+    items, total = list_jobs(session, JobFilters(), limit=limit, offset=offset)
+    return JobPage(
+        items=[JobRead.model_validate(j) for j in items], total=total, limit=limit, offset=offset
+    )
 
 
 @router.post(

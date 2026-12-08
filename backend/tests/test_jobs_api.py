@@ -38,3 +38,30 @@ def test_post_job_validation_errors(client):
     assert client.post("/jobs", json={}).status_code == 422
     bad_platform = {"raw_text": UPWORK_TEXT, "platform": "craigslist"}
     assert client.post("/jobs", json=bad_platform).status_code == 422
+
+
+def _seed(client, n, prefix="Job number"):
+    ids = []
+    for i in range(n):
+        text = f"{prefix} {i}: build something useful with Python and FastAPI"
+        ids.append(client.post("/jobs", json={"raw_text": text}).json()["id"])
+    return ids
+
+
+def test_list_jobs_empty(client):
+    assert client.get("/jobs").json() == {"items": [], "total": 0, "limit": 20, "offset": 0}
+
+
+def test_list_jobs_newest_first_with_pagination(client):
+    ids = _seed(client, 5)
+    page = client.get("/jobs", params={"limit": 2}).json()
+    assert page["total"] == 5
+    assert [j["id"] for j in page["items"]] == ids[::-1][:2]
+    nxt = client.get("/jobs", params={"limit": 2, "offset": 4}).json()
+    assert [j["id"] for j in nxt["items"]] == [ids[0]]
+
+
+def test_list_jobs_rejects_bad_paging(client):
+    assert client.get("/jobs", params={"limit": 0}).status_code == 422
+    assert client.get("/jobs", params={"limit": 101}).status_code == 422
+    assert client.get("/jobs", params={"offset": -1}).status_code == 422
