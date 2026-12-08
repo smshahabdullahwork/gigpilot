@@ -15,13 +15,26 @@ _FIXED = re.compile(
 )
 _FIXED_AFTER = re.compile(_AMOUNT + r"\s*(?:\n\s*)?fixed[- ]price", re.IGNORECASE)
 
+# – is the en dash Upwork uses in ranges.
+_RANGE = _AMOUNT + r"(?:\s*(?:-|–|to)\s*" + _AMOUNT + r")?"
+_HOURLY = re.compile(r"hourly(?: rate)?\s*[:\-–]?\s*" + _RANGE, re.IGNORECASE)
+_HOURLY_AFTER = re.compile(
+    _RANGE + r"\s*(?:\n\s*)?(?:hourly|/\s*h(?:ou)?r\b|per hour)", re.IGNORECASE
+)
+
 
 def _number(raw: str) -> float:
     return float(raw.replace(",", ""))
 
 
 def extract_budget(text: str) -> Budget | None:
-    """Find a fixed-price budget like ``Fixed-price - Est. Budget: $500``."""
+    """Find an hourly range (``Hourly: $25-$40``) or a fixed budget (``Est. Budget: $500``)."""
+    hourly = _HOURLY.search(text) or _HOURLY_AFTER.search(text)
+    if hourly:
+        low = _number(hourly.group(1))
+        high = _number(hourly.group(2)) if hourly.group(2) else low
+        return Budget(type=BudgetType.HOURLY, min=low, max=high)
+
     match = _FIXED.search(text) or _FIXED_AFTER.search(text)
     if match:
         amount = _number(match.group(1))

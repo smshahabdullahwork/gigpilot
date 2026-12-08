@@ -22,3 +22,26 @@ def test_extract_fixed_budget(text, amount):
 
 def test_extract_budget_returns_none_without_money():
     assert extract_budget("Looking for a long term partner, budget negotiable") is None
+
+
+@pytest.mark.parametrize(
+    ("text", "low", "high"),
+    [
+        ("Hourly: $25.00-$40.00", 25, 40),
+        ("Hourly - $15 to $30", 15, 30),
+        ("$30.00 - $55.00\nHourly", 30, 55),
+        ("Pay is $20/hr for the right person", 20, 20),
+        ("Hourly rate: $45", 45, 45),
+        ("$18 – $22 per hour", 18, 22),
+    ],
+)
+def test_extract_hourly_budget(text, low, high):
+    budget = extract_budget(text)
+    assert budget.type == BudgetType.HOURLY
+    assert (budget.min, budget.max) == (low, high)
+
+
+def test_hourly_wins_over_a_budget_line():
+    # Upwork shows "Hourly" jobs with a separate project budget line sometimes.
+    budget = extract_budget("Hourly: $30-$50\nProject budget: $2,000")
+    assert budget.type == BudgetType.HOURLY
