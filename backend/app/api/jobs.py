@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from app.db import get_session
 from app.ingest.platforms import Platform
+from app.models import Job
 from app.schemas.jobs import JobCreate, JobPage, JobRead
 from app.services.jobs import JobFilters, ingest_job, list_jobs
 
@@ -40,6 +41,14 @@ def get_jobs(
     return JobPage(
         items=[JobRead.model_validate(j) for j in items], total=total, limit=limit, offset=offset
     )
+
+
+@router.get("/{job_id}", response_model=JobRead, responses={404: {"description": "No such job"}})
+def get_job(job_id: int, session: SessionDep) -> JobRead:
+    job = session.get(Job, job_id)
+    if job is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "job not found")
+    return JobRead.model_validate(job)
 
 
 @router.post(

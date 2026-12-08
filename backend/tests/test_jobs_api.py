@@ -114,3 +114,16 @@ def test_list_jobs_mixes_naive_and_aware_dates(client):
     resp = client.get("/jobs", params={"since": "2000-01-01", "until": "2999-01-01T00:00:00+05:00"})
     assert resp.status_code == 200
     assert resp.json()["total"] == 1
+
+
+def test_get_job_by_id(client):
+    created = client.post("/jobs", json={"raw_text": UPWORK_TEXT}).json()
+    resp = client.get(f"/jobs/{created['id']}")
+    assert resp.status_code == 200
+    assert resp.json() == created
+
+
+def test_get_unknown_job_is_404(client):
+    resp = client.get("/jobs/9999")
+    assert resp.status_code == 404
+    assert resp.json()["detail"] == "job not found"
