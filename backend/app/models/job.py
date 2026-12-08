@@ -11,6 +11,9 @@ class Job(SQLModel, table=True):
     title: str | None = None
     raw_text: str
     url: str | None = None
-    platform: str | None = None
+    canonical_url: str | None = Field(default=None, index=True)
+    platform: str | None = Field(default=None, index=True)
     content_hash: str | None = Field(default=None, index=True, unique=True)
-    created_at: datetime = Field(default_factory=utcnow)
+    seen_count: int = 1
+    created_at: datetime = Field(default_factory=utcnow, index=True)
+    last_seen_at: datetime = Field(default_factory=utcnow)
