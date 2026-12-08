@@ -55,8 +55,13 @@ docs/        Architecture notes
 
 ## Roadmap
 
-- [x] Day 1: project scaffold, health endpoint, tests, CI
-- [ ] Day 2 onward: database, job model, ingest API, then scoring, red flags, proposals, dashboard (Day 12), extension (Day 15)
+- [x] Project scaffold, health endpoint, tests, CI
+- [x] LLM layer with a fake provider, data models and Alembic migrations
+- [x] Job capture API: `POST /jobs` with platform detection and dedupe, `GET /jobs` with filters
+- [x] Job parser: regex pre-pass plus LLM extraction into structured fields
+- [ ] Next: portfolio ingestion, scoring, red flags, proposals, dashboard, extension
+
+Full plan: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 
