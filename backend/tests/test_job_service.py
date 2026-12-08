@@ -1,0 +1,68 @@
+import pytest
+from sqlmodel import Session, create_engine, select
+
+from app.db import init_db
+from app.models import Job
+from app.schemas.jobs import JobCreate
+from app.services.jobs import ingest_job
+
+TEXT = "Need a FastAPI developer to build a REST API for a booking app.\nBudget: $800"
+
+
+@pytest.fixture
+def session():
+    engine = create_engine("sqlite://")
+    init_db(engine)
+    with Session(engine) as s:
+        yield s
+
+
+def test_ingest_creates_job_with_derived_fields(session):
+    result = ingest_job(
+        session, JobCreate(raw_text=TEXT, url="https://www.upwork.com/jobs/Api_~01abc/")
+    )
+    assert result.created
+    job = result.job
+    assert job.id is not None
+    assert job.platform == "upwork"
+    assert job.canonical_url == "https://upwork.com/jobs/~01abc"
+    assert len(job.content_hash) == 64
+    assert job.seen_count == 1
+
+
+def test_ingest_respects_explicit_platform(session):
+    job = ingest_job(session, JobCreate(raw_text=TEXT, platform="fiverr")).job
+    assert job.platform == "fiverr"
+
+
+def test_same_text_is_deduped_and_counted(session):
+    first = ingest_job(session, JobCreate(raw_text=TEXT)).job
+    again = ingest_job(session, JobCreate(raw_text="  " + TEXT.upper() + "\nPosted 3 hours ago"))
+    assert not again.created
+    assert again.job.id == first.id
+    assert again.job.seen_count == 2
+    assert len(session.exec(select(Job)).all()) == 1
+
+
+def test_same_link_with_edited_text_is_deduped(session):
+    url = "https://www.linkedin.com/jobs/view/python-dev-4012345678"
+    first = ingest_job(session, JobCreate(raw_text=TEXT, url=url)).job
+    edited = TEXT + "\nUpdate: remote friendly"
+    again = ingest_job(
+        session, JobCreate(raw_text=edited, url="linkedin.com/jobs/view/4012345678?trk=x")
+    )
+    assert not again.created and again.job.id == first.id
+
+
+def test_duplicate_fills_in_missing_link(session):
+    ingest_job(session, JobCreate(raw_text=TEXT))
+    again = ingest_job(session, JobCreate(raw_text=TEXT, url="https://upwork.com/jobs/~01zz"))
+    assert again.job.url == "https://upwork.com/jobs/~01zz"
+    assert again.job.canonical_url == "https://upwork.com/jobs/~01zz"
+
+
+def test_different_jobs_are_kept_apart(session):
+    ingest_job(session, JobCreate(raw_text=TEXT))
+    other = ingest_job(session, JobCreate(raw_text="Design a logo for a coffee shop brand please"))
+    assert other.created
+    assert len(session.exec(select(Job)).all()) == 2

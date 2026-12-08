@@ -1,0 +1,55 @@
+from dataclasses import dataclass
+
+from sqlmodel import Session, or_, select
+
+from app.ingest.hashing import content_hash
+from app.ingest.platforms import detect_platform
+from app.ingest.urls import normalize_url
+from app.models import Job
+from app.models._base import utcnow
+from app.schemas.jobs import JobCreate
+
+
+@dataclass
+class IngestResult:
+    job: Job
+    created: bool
+
+
+def find_duplicate(session: Session, digest: str, canonical_url: str | None) -> Job | None:
+    """Same text or the same canonical link means the same posting."""
+    conditions = [Job.content_hash == digest]
+    if canonical_url:
+        conditions.append(Job.canonical_url == canonical_url)
+    return session.exec(select(Job).where(or_(*conditions))).first()
+
+
+def ingest_job(session: Session, data: JobCreate) -> IngestResult:
+    """Store a captured job, or bump the existing record when it was seen before."""
+    digest = content_hash(data.raw_text)
+    canonical = normalize_url(data.url)
+
+    existing = find_duplicate(session, digest, canonical)
+    if existing is not None:
+        existing.seen_count += 1
+        existing.last_seen_at = utcnow()
+        if existing.url is None and data.url:
+            existing.url = data.url
+            existing.canonical_url = canonical
+        session.add(existing)
+        session.commit()
+        session.refresh(existing)
+        return IngestResult(job=existing, created=False)
+
+    job = Job(
+        raw_text=data.raw_text,
+        title=data.title,
+        url=data.url,
+        canonical_url=canonical,
+        platform=(data.platform or detect_platform(data.raw_text, data.url)).value,
+        content_hash=digest,
+    )
+    session.add(job)
+    session.commit()
+    session.refresh(job)
+    return IngestResult(job=job, created=True)
