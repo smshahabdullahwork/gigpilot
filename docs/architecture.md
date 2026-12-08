@@ -24,4 +24,17 @@ flowchart LR
     F -- needs work --> E
 ```
 
-Only the backend skeleton exists so far (Day 1).
+## Ingest
+
+Every capture source ends at `POST /jobs`. The backend:
+
+1. Normalises the link (`app/ingest/urls.py`): drops tracking params and fragments, and
+   collapses Upwork `~id` and LinkedIn numeric ids to one canonical URL.
+2. Detects the platform (`app/ingest/platforms.py`) from the link host, then from text
+   cues, falling back to `other`.
+3. Hashes the normalised text (`app/ingest/hashing.py`), ignoring case, whitespace and
+   lines that change between views ("Posted 2 hours ago", "Proposals: 5 to 10").
+4. Stores a new `Job`, or bumps `seen_count` and `last_seen_at` on the existing one when
+   the hash or canonical link matches (`app/services/jobs.py`).
+
+`GET /jobs` lists jobs newest first with platform, keyword and date filters.
