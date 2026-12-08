@@ -1,0 +1,15 @@
+{
+  "text": "New brief from a buyer on Fiverr\n\nLogo and brand kit for a home bakery\nI need a modern logo, two colour palettes and an Instagram post template. Files in AI and PNG. Delivery in 5 days please.\n\nBudget: $60\nDeadline: 5 days\nCategory: Graphics & Design > Logo Design",
+  "llm_reply": "Here is the JSON you asked for:\n{\"title\": \"Logo and brand kit for a home bakery\", \"budget\": {\"type\": \"fixed\", \"min\": 60, \"max\": 60}, \"skills\": [\"logo design\", \"Adobe Illustrator\", \"Brand Identity\"], \"duration\": \"5 days\", \"level\": null, \"client\": {}, \"remote\": true}",
+  "regex_expected": {
+    "budget": {"type": "fixed", "min": 60.0, "max": 60.0},
+    "duration": "5 days",
+    "skills": ["Logo Design"],
+    "level": null,
+    "connects": null
+  },
+  "expected": {
+    "title": "Logo and brand kit for a home bakery",
+    "skills": ["Logo Design", "Adobe Illustrator", "Brand Identity"]
+  }
+}

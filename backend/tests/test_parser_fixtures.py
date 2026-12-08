@@ -42,7 +42,11 @@ def test_full_parse_on_fixture(path):
     outcome = parse_job(case["text"], client)
     assert outcome.used_llm, outcome.error
     parsed = outcome.parsed.model_dump(mode="json")
-    _assert_subset(parsed, case["regex_expected"])
+    exact = dict(case["regex_expected"])
+    # The LLM may add skills, but the regex ones must survive the merge, in front.
+    regex_skills = exact.pop("skills", [])
+    assert parsed["skills"][: len(regex_skills)] == regex_skills
+    _assert_subset(parsed, exact)
     _assert_subset(parsed, case["expected"])
 
 

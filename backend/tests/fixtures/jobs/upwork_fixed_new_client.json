@@ -1,0 +1,16 @@
+{
+  "text": "Shopify store speed fix\nPosted 20 minutes ago\n\nMy Shopify store takes 8 seconds to load on mobile. I need someone to fix the theme, compress images and remove unused apps. Please share a Lighthouse score from past work.\n\n$150\nFixed-price\nEntry level\nI am looking for freelancers with the lowest rates\n\nProposals: Less than 5\n6 Connects to submit a proposal\n\nAbout the client\nPayment method not verified\n0 reviews\nPakistan\nKarachi 2:01 PM\n$0 total spent",
+  "llm_reply": "{\"title\": \"Shopify store speed fix\", \"budget\": {\"type\": \"fixed\", \"min\": 1500, \"max\": 1500}, \"skills\": [\"Shopify\", \"Lighthouse\", \"image optimization\"], \"duration\": null, \"level\": \"entry\", \"client\": {\"payment_verified\": true, \"country\": \"Pakistan\"}, \"connects\": 6, \"remote\": true}",
+  "regex_expected": {
+    "budget": {"type": "fixed", "min": 150.0, "max": 150.0, "currency": "USD"},
+    "level": "entry",
+    "proposals": "less than 5",
+    "connects": 6,
+    "client": {"payment_verified": false, "total_spent": 0.0, "country": "Pakistan", "rating": null}
+  },
+  "expected": {
+    "title": "Shopify store speed fix",
+    "skills": ["Shopify", "Lighthouse", "image optimization"],
+    "duration": null
+  }
+}
