@@ -5,7 +5,7 @@ Anything found here is exact, so it saves LLM tokens and beats LLM guesses on nu
 
 import re
 
-from app.parsing.schema import Budget, BudgetType
+from app.parsing.schema import Budget, BudgetType, ExperienceLevel
 
 # A money token: currency marker, number with optional thousands commas, optional "k".
 _MONEY = r"((?:US\$|\$|£|€|PKR|Rs\.?)\s?\d[\d,]*(?:\.\d+)?\s?[kK]?\b)"
@@ -24,6 +24,37 @@ _HOURLY = re.compile(r"hourly(?: rate)?\s*[:\-–]?\s*" + _RANGE, re.IGNORECASE)
 _HOURLY_AFTER = re.compile(
     _RANGE + r"\s*(?:\n\s*)?(?:hourly|/\s*h(?:ou)?r\b|per hour)", re.IGNORECASE
 )
+
+
+# Checked in order: explicit Upwork tiers first, then generic seniority words.
+_LEVELS: list[tuple[ExperienceLevel, re.Pattern[str]]] = [
+    (ExperienceLevel.EXPERT, re.compile(r"^\s*expert\s*$", re.IGNORECASE | re.MULTILINE)),
+    (
+        ExperienceLevel.INTERMEDIATE,
+        re.compile(r"^\s*intermediate\s*$", re.IGNORECASE | re.MULTILINE),
+    ),
+    (ExperienceLevel.ENTRY, re.compile(r"^\s*entry level\s*$", re.IGNORECASE | re.MULTILINE)),
+    (
+        ExperienceLevel.EXPERT,
+        re.compile(r"\b(?:expert|senior|lead|principal|mid-senior level)\b", re.IGNORECASE),
+    ),
+    (
+        ExperienceLevel.INTERMEDIATE,
+        re.compile(r"\b(?:intermediate|mid[- ]level)\b", re.IGNORECASE),
+    ),
+    (
+        ExperienceLevel.ENTRY,
+        re.compile(r"\b(?:entry[- ]level|junior|beginner|associate|internship)\b", re.IGNORECASE),
+    ),
+]
+
+
+def extract_level(text: str) -> ExperienceLevel | None:
+    """Upwork prints the tier on its own line; elsewhere fall back to seniority words."""
+    for level, pattern in _LEVELS:
+        if pattern.search(text):
+            return level
+    return None
 
 
 def parse_money(token: str) -> tuple[float, str]:

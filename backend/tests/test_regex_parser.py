@@ -74,3 +74,28 @@ def test_parse_money_rejects_plain_numbers():
 
     with pytest.raises(ValueError):
         parse_money("500")
+
+
+@pytest.mark.parametrize(
+    ("text", "level"),
+    [
+        ("$500\nFixed-price\nIntermediate\nExperience level", "intermediate"),
+        ("Hourly\nExpert\nI am willing to pay higher rates", "expert"),
+        ("Entry level\nI am looking for freelancers with the lowest rates", "entry"),
+        ("Seniority level\nMid-Senior level", "expert"),
+        ("We need a junior React dev", "entry"),
+        ("Mid-level Laravel developer", "intermediate"),
+        ("Build my site", None),
+    ],
+)
+def test_extract_level(text, level):
+    from app.parsing.regex import extract_level
+
+    assert extract_level(text) == level
+
+
+def test_upwork_tier_line_beats_words_in_the_description():
+    from app.parsing.regex import extract_level
+
+    text = "Help our senior team ship faster.\n\nEntry level\nProject type: one-time"
+    assert extract_level(text) == "entry"
