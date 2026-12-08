@@ -1,0 +1,31 @@
+# Manual requests for the jobs API. Works with the VS Code REST Client
+# or JetBrains HTTP client. Start the API first: .\tasks.ps1 dev
+
+@base = http://127.0.0.1:8000
+
+### Capture an Upwork job
+POST {{base}}/jobs
+Content-Type: application/json
+
+{
+  "raw_text": "Senior FastAPI developer for a booking platform\nHourly: $30-$50\nExpert\nPayment method verified\nProposals: 10 to 15",
+  "url": "https://www.upwork.com/jobs/Senior-FastAPI-developer_~01abc123/?referrer_url_path=find-work-home"
+}
+
+### Same job again (returns 200 and bumps seen_count)
+POST {{base}}/jobs
+Content-Type: application/json
+
+{
+  "raw_text": "senior fastapi developer for a booking platform\nHourly: $30-$50\nExpert\nPayment method verified\nProposals: 20 to 50",
+  "url": "upwork.com/jobs/~01abc123"
+}
+
+### List the newest Upwork jobs that mention fastapi
+GET {{base}}/jobs?platform=upwork&q=fastapi&limit=10
+
+### Jobs captured this month
+GET {{base}}/jobs?since=2026-12-01
+
+### One job
+GET {{base}}/jobs/1
