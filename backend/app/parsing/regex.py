@@ -5,7 +5,7 @@ Anything found here is exact, so it saves LLM tokens and beats LLM guesses on nu
 
 import re
 
-from app.parsing.schema import Budget, BudgetType, ExperienceLevel
+from app.parsing.schema import Budget, BudgetType, ClientStats, ExperienceLevel
 
 # A money token: currency marker, number with optional thousands commas, optional "k".
 _MONEY = r"((?:US\$|\$|£|€|PKR|Rs\.?)\s?\d[\d,]*(?:\.\d+)?\s?[kK]?\b)"
@@ -78,6 +78,29 @@ def extract_duration(text: str) -> str | None:
     if free:
         return re.sub(r"\s+", " ", free.group(1).lower()).strip()
     return None
+
+
+_PAYMENT = re.compile(r"payment (?:method )?(not )?verified", re.IGNORECASE)
+_RATING = re.compile(
+    r"(?:rated\s*)?(\d(?:\.\d+)?)\s*(?:of|out of)\s*(?:5\b(?:\s*stars?)?\s*(?:from\s*)?)?"
+    r"(?:(\d[\d,]*)\s*reviews?)?",
+    re.IGNORECASE,
+)
+
+
+def extract_client(text: str) -> ClientStats:
+    stats = ClientStats()
+    payment = _PAYMENT.search(text)
+    if payment:
+        stats.payment_verified = payment.group(1) is None
+    for match in _RATING.finditer(text):
+        rating = float(match.group(1))
+        if rating <= 5 and (match.group(2) or "out of 5" in match.group(0).lower()):
+            stats.rating = rating
+            if match.group(2):
+                stats.reviews = int(match.group(2).replace(",", ""))
+            break
+    return stats
 
 
 def parse_money(token: str) -> tuple[float, str]:

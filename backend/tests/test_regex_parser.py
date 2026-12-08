@@ -117,3 +117,36 @@ def test_extract_duration(text, duration):
     from app.parsing.regex import extract_duration
 
     assert extract_duration(text) == duration
+
+
+@pytest.mark.parametrize(
+    ("text", "verified"),
+    [
+        ("Payment method verified", True),
+        ("Payment verified\nRating 5.0", True),
+        ("Payment method not verified", False),
+        ("No client info", None),
+    ],
+)
+def test_extract_payment_verified(text, verified):
+    from app.parsing.regex import extract_client
+
+    assert extract_client(text).payment_verified is verified
+
+
+@pytest.mark.parametrize(
+    ("text", "rating", "reviews"),
+    [
+        ("4.95 of 23 reviews", 4.95, 23),
+        ("Rated 4.8 out of 5", 4.8, None),
+        ("4.9 of 1,204 reviews", 4.9, 1204),
+        ("Rated 4.7 out of 5 stars from 12 reviews", 4.7, 12),
+        ("We need 3 of 4 pages done", None, None),
+    ],
+)
+def test_extract_client_rating(text, rating, reviews):
+    from app.parsing.regex import extract_client
+
+    stats = extract_client(text)
+    assert stats.rating == rating
+    assert stats.reviews == reviews
