@@ -92,6 +92,49 @@ _SPENT = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s?([kKmM])?\+?\s*total spent", r
 _HIRES = re.compile(r"\b(\d[\d,]*)\s+hires?\b", re.IGNORECASE)
 
 
+# Client locations seen most on freelance boards. Upwork prints the country on its own
+# line in the "About the client" box, so a whole-line match avoids false hits in prose.
+COUNTRIES = (
+    "United States",
+    "United Kingdom",
+    "Canada",
+    "Australia",
+    "Germany",
+    "Netherlands",
+    "France",
+    "Switzerland",
+    "Sweden",
+    "Ireland",
+    "United Arab Emirates",
+    "Saudi Arabia",
+    "Qatar",
+    "Pakistan",
+    "India",
+    "Singapore",
+    "Israel",
+    "Spain",
+    "Italy",
+    "New Zealand",
+)
+_COUNTRY_LINE = re.compile(
+    r"^\s*(" + "|".join(re.escape(c) for c in COUNTRIES) + r")\s*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+_LOCATION = re.compile(r"\b(?:client )?location\s*:\s*([A-Za-z][A-Za-z .'-]{1,40})", re.I)
+_ALIASES = {"usa": "United States", "us": "United States", "uk": "United Kingdom"}
+
+
+def extract_country(text: str) -> str | None:
+    line = _COUNTRY_LINE.search(text)
+    if line:
+        return next(c for c in COUNTRIES if c.lower() == line.group(1).lower())
+    label = _LOCATION.search(text)
+    if label:
+        value = label.group(1).strip().rstrip(".")
+        return _ALIASES.get(value.lower(), value)
+    return None
+
+
 def _spent(match: re.Match[str]) -> float:
     amount = float(match.group(1).replace(",", ""))
     scale = {"k": 1_000, "m": 1_000_000}.get((match.group(2) or "").lower(), 1)
@@ -113,6 +156,7 @@ def extract_client(text: str) -> ClientStats:
     spent = _SPENT.search(text)
     if spent:
         stats.total_spent = _spent(spent)
+    stats.country = extract_country(text)
     hires = _HIRES.search(text)
     if hires:
         stats.hires = int(hires.group(1).replace(",", ""))

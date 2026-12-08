@@ -167,3 +167,19 @@ def test_extract_client_spend_and_hires(text, spent, hires):
     stats = extract_client(text)
     assert stats.total_spent == spent
     assert stats.hires == hires
+
+
+@pytest.mark.parametrize(
+    ("text", "country"),
+    [
+        ("About the client\nPayment verified\nUnited States\nNew York 3:20 AM", "United States"),
+        ("about the client\nPAKISTAN\nLahore", "Pakistan"),
+        ("Client location: Germany", "Germany"),
+        ("Location: USA", "United States"),
+        ("We sell to customers in the United States and Canada", None),
+    ],
+)
+def test_extract_country(text, country):
+    from app.parsing.regex import extract_client
+
+    assert extract_client(text).country == country
