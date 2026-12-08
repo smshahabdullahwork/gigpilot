@@ -215,3 +215,38 @@ def test_extract_connects(text, connects):
     from app.parsing.regex import extract_connects
 
     assert extract_connects(text) == connects
+
+
+UPWORK_PAGE = """Python developer for FastAPI booking backend
+Posted 3 hours ago
+Worldwide
+We need an API for our clinic booking app. Postgres, Docker, deployed on AWS.
+Hourly: $25.00-$40.00
+1 to 3 months
+Intermediate
+Proposals: 10 to 15
+Send a proposal for: 16 Connects
+About the client
+Payment method verified
+4.9 of 31 reviews
+United States
+$20K+ total spent
+42 hires, 5 active
+"""
+
+
+def test_regex_prepass_reads_a_full_upwork_page():
+    from app.parsing.regex import regex_prepass
+
+    parsed = regex_prepass(UPWORK_PAGE)
+    assert parsed.budget.type == BudgetType.HOURLY
+    assert (parsed.budget.min, parsed.budget.max) == (25, 40)
+    assert parsed.duration == "1 to 3 months"
+    assert parsed.level == "intermediate"
+    assert parsed.proposals == "10 to 15"
+    assert parsed.connects == 16
+    assert parsed.skills == ["Python", "FastAPI", "PostgreSQL", "AWS", "Docker"]
+    c = parsed.client
+    assert (c.payment_verified, c.rating, c.reviews) == (True, 4.9, 31)
+    assert (c.country, c.total_spent, c.hires) == ("United States", 20_000, 42)
+    assert parsed.title is None

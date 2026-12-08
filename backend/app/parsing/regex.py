@@ -5,7 +5,8 @@ Anything found here is exact, so it saves LLM tokens and beats LLM guesses on nu
 
 import re
 
-from app.parsing.schema import Budget, BudgetType, ClientStats, ExperienceLevel
+from app.parsing.schema import Budget, BudgetType, ClientStats, ExperienceLevel, ParsedJob
+from app.parsing.skills import extract_skills
 
 # A money token: currency marker, number with optional thousands commas, optional "k".
 _MONEY = r"((?:US\$|\$|£|€|PKR|Rs\.?)\s?\d[\d,]*(?:\.\d+)?\s?[kK]?\b)"
@@ -216,3 +217,16 @@ def extract_budget(text: str) -> Budget | None:
         amount, currency = parse_money(match.group(1))
         return Budget(type=BudgetType.FIXED, min=amount, max=amount, currency=currency)
     return None
+
+
+def regex_prepass(text: str) -> ParsedJob:
+    """Every field the page layout gives away for free. The LLM fills in the rest."""
+    return ParsedJob(
+        budget=extract_budget(text),
+        skills=extract_skills(text),
+        duration=extract_duration(text),
+        level=extract_level(text),
+        client=extract_client(text),
+        proposals=extract_proposals(text),
+        connects=extract_connects(text),
+    )
