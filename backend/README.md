@@ -94,9 +94,11 @@ job (`parsed`, `parsed_at`, `parsed_with_llm`):
 It runs in two passes (`app/parsing/`):
 
 1. **Regex pre-pass** reads what the page layout gives away: budget (USD, GBP, EUR, PKR,
-   `$1.5k`), level, duration, proposals, connects, client stats and known skills.
+   `$1.5k`), level, duration, proposals, connects, remote/on-site, client stats and
+   known skills.
 2. **LLM pass** gets the text plus those findings as hints and fills the rest (title,
-   remote, skills outside the vocabulary). Regex values win on conflict, since they are
+   skills outside the vocabulary, anything the layout hid). Regex values win on conflict,
+   since they are
    copied straight from the page.
 
 If the LLM call fails or returns something unusable, the regex fields are kept, so a
