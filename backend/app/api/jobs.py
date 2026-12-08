@@ -18,11 +18,12 @@ MAX_PAGE = 100
 def get_jobs(
     session: SessionDep,
     platform: Platform | None = None,
+    q: Annotated[str | None, Query(max_length=200, description="Words to match")] = None,
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> JobPage:
     """List captured jobs, newest first."""
-    filters = JobFilters(platform=platform)
+    filters = JobFilters(platform=platform, q=q)
     items, total = list_jobs(session, filters, limit=limit, offset=offset)
     return JobPage(
         items=[JobRead.model_validate(j) for j in items], total=total, limit=limit, offset=offset

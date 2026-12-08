@@ -75,3 +75,13 @@ def test_list_jobs_filters_by_platform(client):
     assert page["total"] == 2
     assert {j["platform"] for j in page["items"]} == {"fiverr"}
     assert client.get("/jobs", params={"platform": "nope"}).status_code == 422
+
+
+def test_list_jobs_keyword_search_matches_all_words(client):
+    client.post("/jobs", json={"raw_text": "Django REST API for a clinic, Postgres"})
+    client.post("/jobs", json={"raw_text": "React dashboard with charts and Django backend"})
+    client.post("/jobs", json={"raw_text": "Shopify theme tweaks for a clothing store"})
+    assert client.get("/jobs", params={"q": "django"}).json()["total"] == 2
+    assert client.get("/jobs", params={"q": "DJANGO react"}).json()["total"] == 1
+    assert client.get("/jobs", params={"q": "  "}).json()["total"] == 3
+    assert client.get("/jobs", params={"q": "laravel"}).json()["total"] == 0

@@ -38,6 +38,7 @@ def find_duplicate(session: Session, digest: str, canonical_url: str | None) -> 
 @dataclass
 class JobFilters:
     platform: Platform | None = None
+    q: str | None = None
 
 
 def list_jobs(
@@ -47,6 +48,10 @@ def list_jobs(
     query = select(Job)
     if filters.platform is not None:
         query = query.where(Job.platform == filters.platform.value)
+    for term in (filters.q or "").split():
+        # Every word must appear somewhere; LIKE is case-insensitive for ASCII in SQLite.
+        pattern = f"%{term}%"
+        query = query.where(or_(Job.title.ilike(pattern), Job.raw_text.ilike(pattern)))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
     page = session.exec(
         query.order_by(Job.created_at.desc(), Job.id.desc()).offset(offset).limit(limit)
