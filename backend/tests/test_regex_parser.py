@@ -250,3 +250,21 @@ def test_regex_prepass_reads_a_full_upwork_page():
     assert (c.payment_verified, c.rating, c.reviews) == (True, 4.9, 31)
     assert (c.country, c.total_spent, c.hires) == ("United States", 20_000, 42)
     assert parsed.title is None
+
+
+@pytest.mark.parametrize(
+    ("text", "remote"),
+    [
+        ("Backend Engineer (Contract, Remote)", True),
+        ("Posted 3 hours ago\nWorldwide\nWe need an API", True),
+        ("Fully remote team across 4 time zones", True),
+        ("On-site in Lahore, 5 days a week", False),
+        ("Hybrid: 2 days in our Dubai office", False),
+        ("Fix my TV remote control app", None),
+        ("Build a landing page", None),
+    ],
+)
+def test_extract_remote(text, remote):
+    from app.parsing.regex import extract_remote
+
+    assert extract_remote(text) is remote

@@ -185,6 +185,23 @@ def extract_proposals(text: str) -> str | None:
     return None
 
 
+_ONSITE = re.compile(r"\b(?:on[- ]?site|in[- ]office|hybrid)\b", re.IGNORECASE)
+_REMOTE = re.compile(
+    r"^\s*worldwide\s*$|\b(?:fully remote|remote[- ]first|work from home|wfh)\b"
+    r"|\bremote\b(?!\s+control)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def extract_remote(text: str) -> bool | None:
+    """True for remote work, False when the posting asks for on-site or hybrid presence."""
+    if _ONSITE.search(text):
+        return False
+    if _REMOTE.search(text):
+        return True
+    return None
+
+
 def extract_connects(text: str) -> int | None:
     match = _CONNECTS.search(text)
     if match is None:
@@ -229,4 +246,5 @@ def regex_prepass(text: str) -> ParsedJob:
         client=extract_client(text),
         proposals=extract_proposals(text),
         connects=extract_connects(text),
+        remote=extract_remote(text),
     )
