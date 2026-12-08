@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
 
     database_url: str = "sqlite:///./gigpilot.db"
+    # Create missing tables at startup. Handy for local SQLite; use Alembic in prod.
+    db_auto_create: bool = True
 
 
 @lru_cache
