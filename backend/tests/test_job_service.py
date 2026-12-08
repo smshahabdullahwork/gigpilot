@@ -86,3 +86,32 @@ def test_long_first_line_is_cut_on_a_word():
     assert title.endswith("...")
     assert len(title) <= TITLE_MAX + 3
     assert "scalab..." not in title
+
+
+def test_insert_race_returns_the_winning_row(session, monkeypatch):
+    import app.services.jobs as svc
+
+    winner = ingest_job(session, JobCreate(raw_text=TEXT)).job
+    real = svc.find_duplicate
+    calls = {"n": 0}
+
+    def miss_first_time(*args):
+        calls["n"] += 1
+        return None if calls["n"] == 1 else real(*args)
+
+    monkeypatch.setattr(svc, "find_duplicate", miss_first_time)
+    again = ingest_job(session, JobCreate(raw_text=TEXT))
+    assert not again.created
+    assert again.job.id == winner.id
+    assert again.job.seen_count == 2
+
+
+def test_insert_race_reraises_unrelated_integrity_errors(session, monkeypatch):
+    from sqlalchemy.exc import IntegrityError
+
+    import app.services.jobs as svc
+
+    ingest_job(session, JobCreate(raw_text=TEXT))
+    monkeypatch.setattr(svc, "find_duplicate", lambda *a: None)
+    with pytest.raises(IntegrityError):
+        ingest_job(session, JobCreate(raw_text=TEXT))

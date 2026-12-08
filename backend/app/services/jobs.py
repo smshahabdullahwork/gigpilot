@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, func, or_, select
 
 from app.ingest.hashing import content_hash
@@ -73,15 +74,7 @@ def ingest_job(session: Session, data: JobCreate) -> IngestResult:
 
     existing = find_duplicate(session, digest, canonical)
     if existing is not None:
-        existing.seen_count += 1
-        existing.last_seen_at = utcnow()
-        if existing.url is None and data.url:
-            existing.url = data.url
-            existing.canonical_url = canonical
-        session.add(existing)
-        session.commit()
-        session.refresh(existing)
-        return IngestResult(job=existing, created=False)
+        return _mark_seen(session, existing, data, canonical)
 
     job = Job(
         raw_text=data.raw_text,
@@ -92,6 +85,28 @@ def ingest_job(session: Session, data: JobCreate) -> IngestResult:
         content_hash=digest,
     )
     session.add(job)
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError:
+        # Another request stored the same text between our lookup and insert.
+        session.rollback()
+        winner = find_duplicate(session, digest, canonical)
+        if winner is None:
+            raise
+        return _mark_seen(session, winner, data, canonical)
     session.refresh(job)
     return IngestResult(job=job, created=True)
+
+
+def _mark_seen(
+    session: Session, existing: Job, data: JobCreate, canonical: str | None
+) -> IngestResult:
+    existing.seen_count += 1
+    existing.last_seen_at = utcnow()
+    if existing.url is None and data.url:
+        existing.url = data.url
+        existing.canonical_url = canonical
+    session.add(existing)
+    session.commit()
+    session.refresh(existing)
+    return IngestResult(job=existing, created=False)
