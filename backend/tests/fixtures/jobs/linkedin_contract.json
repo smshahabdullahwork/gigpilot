@@ -5,6 +5,7 @@
     "budget": null,
     "level": "expert",
     "proposals": "100+",
+    "remote": true,
     "skills": ["Flask", "FastAPI", "TypeScript", "React", "GCP", "Kubernetes", "REST API"],
     "client": {"country": "United Kingdom", "payment_verified": null}
   },

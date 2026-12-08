@@ -7,6 +7,7 @@
     "level": "intermediate",
     "proposals": "10 to 15",
     "connects": 16,
+    "remote": true,
     "client": {"payment_verified": true, "rating": 4.9, "reviews": 31, "total_spent": 20000.0, "hires": 42, "country": "United States"}
   },
   "expected": {
