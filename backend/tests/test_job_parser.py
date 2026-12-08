@@ -34,3 +34,50 @@ def test_merge_does_not_mutate_inputs():
     llm = ParsedJob(skills=["Go"])
     merge(exact, llm)
     assert exact.skills == ["Python"] and llm.skills == ["Go"]
+
+
+TEXT = "Hourly: $30-$45\nExpert\nNeed a Django dev for a SaaS dashboard.\nPayment method verified"
+
+
+def test_parse_job_without_llm_uses_regex_only():
+    from app.parsing.parser import parse_job
+
+    outcome = parse_job(TEXT)
+    assert not outcome.used_llm and outcome.error is None
+    assert outcome.parsed.budget.max == 45
+    assert outcome.parsed.skills == ["Django"]
+
+
+def test_parse_job_with_llm_merges():
+    from app.llm import FakeProvider, LLMClient
+    from app.parsing.parser import parse_job
+
+    fake = FakeProvider(['{"title": "SaaS dashboard", "skills": ["Chart.js"], "remote": true}'])
+    outcome = parse_job(TEXT, LLMClient("fake", "t", fake=fake))
+    assert outcome.used_llm
+    assert outcome.parsed.title == "SaaS dashboard"
+    assert outcome.parsed.skills == ["Django", "Chart.js"]
+    assert outcome.parsed.level == "expert"
+
+
+def test_parse_job_falls_back_when_llm_errors(caplog):
+    from app.llm import FakeProvider, LLMClient
+    from app.parsing.parser import parse_job
+
+    def down(_messages):
+        raise RuntimeError("provider down")
+
+    client = LLMClient("fake", "t", fake=FakeProvider(down), max_retries=1, retry_wait_min=0)
+    outcome = parse_job(TEXT, client)
+    assert not outcome.used_llm
+    assert "provider down" in outcome.error
+    assert outcome.parsed.budget.min == 30
+
+
+def test_parse_job_falls_back_on_garbage_reply():
+    from app.llm import FakeProvider, LLMClient
+    from app.parsing.parser import parse_job
+
+    outcome = parse_job(TEXT, LLMClient("fake", "t", fake=FakeProvider(["I cannot help"])))
+    assert not outcome.used_llm
+    assert outcome.error == "no JSON object in LLM reply"
