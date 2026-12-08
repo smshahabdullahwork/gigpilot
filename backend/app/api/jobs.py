@@ -1,6 +1,7 @@
+from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlmodel import Session
 
 from app.db import get_session
@@ -19,11 +20,15 @@ def get_jobs(
     session: SessionDep,
     platform: Platform | None = None,
     q: Annotated[str | None, Query(max_length=200, description="Words to match")] = None,
+    since: Annotated[datetime | None, Query(description="Captured at or after")] = None,
+    until: Annotated[datetime | None, Query(description="Captured before")] = None,
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> JobPage:
     """List captured jobs, newest first."""
-    filters = JobFilters(platform=platform, q=q)
+    if since and until and since >= until:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "since must be before until")
+    filters = JobFilters(platform=platform, q=q, since=since, until=until)
     items, total = list_jobs(session, filters, limit=limit, offset=offset)
     return JobPage(
         items=[JobRead.model_validate(j) for j in items], total=total, limit=limit, offset=offset

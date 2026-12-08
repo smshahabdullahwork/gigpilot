@@ -85,3 +85,25 @@ def test_list_jobs_keyword_search_matches_all_words(client):
     assert client.get("/jobs", params={"q": "DJANGO react"}).json()["total"] == 1
     assert client.get("/jobs", params={"q": "  "}).json()["total"] == 3
     assert client.get("/jobs", params={"q": "laravel"}).json()["total"] == 0
+
+
+def test_list_jobs_filters_by_date_range(client, db):
+    from datetime import UTC, datetime
+
+    from app.models import Job
+
+    ids = _seed(client, 3)
+    for job_id, day in zip(ids, (1, 5, 9), strict=True):
+        job = db.get(Job, job_id)
+        job.created_at = datetime(2026, 12, day, tzinfo=UTC)
+        db.add(job)
+    db.commit()
+
+    def total(**params):
+        return client.get("/jobs", params=params).json()["total"]
+
+    assert total(since="2026-12-04T00:00:00Z") == 2
+    assert total(until="2026-12-05T00:00:00Z") == 1
+    assert total(since="2026-12-02T00:00:00Z", until="2026-12-06T00:00:00Z") == 1
+    bad = client.get("/jobs", params={"since": "2026-12-06", "until": "2026-12-01"})
+    assert bad.status_code == 422

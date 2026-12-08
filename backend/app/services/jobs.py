@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlmodel import Session, func, or_, select
 
@@ -39,6 +40,8 @@ def find_duplicate(session: Session, digest: str, canonical_url: str | None) -> 
 class JobFilters:
     platform: Platform | None = None
     q: str | None = None
+    since: datetime | None = None
+    until: datetime | None = None
 
 
 def list_jobs(
@@ -48,6 +51,10 @@ def list_jobs(
     query = select(Job)
     if filters.platform is not None:
         query = query.where(Job.platform == filters.platform.value)
+    if filters.since is not None:
+        query = query.where(Job.created_at >= filters.since)
+    if filters.until is not None:
+        query = query.where(Job.created_at < filters.until)
     for term in (filters.q or "").split():
         # Every word must appear somewhere; LIKE is case-insensitive for ASCII in SQLite.
         pattern = f"%{term}%"
