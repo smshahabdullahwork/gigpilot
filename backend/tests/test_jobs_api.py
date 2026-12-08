@@ -152,3 +152,10 @@ def test_list_jobs_sorted_by_last_seen(client, db):
     newest = client.get("/jobs").json()["items"]
     assert newest[0]["id"] == ids[-1]
     assert client.get("/jobs", params={"sort": "random"}).status_code == 422
+
+
+def test_new_job_is_not_parsed_yet(client):
+    body = client.post("/jobs", json={"raw_text": UPWORK_TEXT}).json()
+    assert body["parsed"] is None
+    assert body["parsed_at"] is None
+    assert body["parsed_with_llm"] is False

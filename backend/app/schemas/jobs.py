@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.ingest.platforms import Platform
+from app.parsing.schema import ParsedJob
 
 MIN_JOB_TEXT = 20
 MAX_JOB_TEXT = 50_000
@@ -46,6 +47,9 @@ class JobRead(BaseModel):
     seen_count: int
     created_at: datetime
     last_seen_at: datetime
+    parsed: ParsedJob | None = None
+    parsed_at: datetime | None = None
+    parsed_with_llm: bool = False
 
 
 class JobPage(BaseModel):
