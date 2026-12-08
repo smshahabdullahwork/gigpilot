@@ -29,3 +29,6 @@ GET {{base}}/jobs?since=2026-12-01
 
 ### One job
 GET {{base}}/jobs/1
+
+### Parse job 1 into structured fields (regex + LLM)
+POST {{base}}/jobs/1/parse
