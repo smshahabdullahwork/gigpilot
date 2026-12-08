@@ -28,3 +28,15 @@ def test_same_job_from_two_links_compares_equal():
     a = normalize_url("https://www.upwork.com/jobs/~01abc?utm_campaign=x")
     b = normalize_url("upwork.com/jobs/~01abc/")
     assert a == b
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "https://www.upwork.com/jobs/Senior-Python-Developer_~01ABC123/",
+        "https://www.upwork.com/freelance-jobs/apply/Senior-Python-Developer_~01abc123/",
+        "https://www.upwork.com/jobs/~01abc123?source=rss",
+    ],
+)
+def test_upwork_links_collapse_to_job_id(raw):
+    assert normalize_url(raw) == "https://upwork.com/jobs/~01abc123"
