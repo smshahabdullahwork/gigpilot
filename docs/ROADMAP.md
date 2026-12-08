@@ -4,7 +4,7 @@ Each day is one working session. The daily runner picks the first unchecked day,
 
 - [x] **Day 1, scaffold:** monorepo (`backend/`, `web/`, `extension/`, `docs/`), FastAPI app factory + `/health`, pydantic-settings config, logging, pytest + ruff + pre-commit, GitHub Actions CI, `.env.example`, MIT license, README, `docs/architecture.md` with a mermaid flow.
 - [x] **Day 2, LLM layer + data model:** LiteLLM wrapper with provider/model from settings, retries, timeouts and a fake provider for tests. SQLModel models Job, Client, Proposal, ProfileItem. DB session + Alembic migrations. Tests.
-- [ ] **Day 3, job ingestion API:** `POST /jobs` (raw text + optional URL), platform detection, URL normaliser, content-hash dedupe, `GET /jobs` with filters and pagination. Tests.
+- [x] **Day 3, job ingestion API:** `POST /jobs` (raw text + optional URL), platform detection, URL normaliser, content-hash dedupe, `GET /jobs` with filters and pagination. Tests. Also `GET /jobs/{id}`, link-based dedupe, `seen_count`/`last_seen_at` and a `last_seen` sort. Nothing deferred.
 - [ ] **Day 4, job parser:** LLM structured extraction to `ParsedJob` (budget, skills, duration, level, client stats). Regex pre-pass for cheap fields. Fixture tests with the fake LLM.
 - [ ] **Day 5, portfolio ingestion:** upload CV PDF, markdown project notes and GitHub repo READMEs. Chunking + embeddings into local Chroma. `GET /profile/search`. Tests.
 - [ ] **Day 6, LangGraph v1:** ingest → parse → score graph with an explainable rubric (skill fit, budget, client quality, competition, each 0-10 with a reason). `POST /jobs/{id}/analyze`. Tests.
