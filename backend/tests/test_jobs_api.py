@@ -65,3 +65,13 @@ def test_list_jobs_rejects_bad_paging(client):
     assert client.get("/jobs", params={"limit": 0}).status_code == 422
     assert client.get("/jobs", params={"limit": 101}).status_code == 422
     assert client.get("/jobs", params={"offset": -1}).status_code == 422
+
+
+def test_list_jobs_filters_by_platform(client):
+    _seed(client, 2)
+    client.post("/jobs", json={"raw_text": "Logo design brief for a bakery", "platform": "fiverr"})
+    client.post("/jobs", json={"raw_text": "Another buyer request on Fiverr for a banner"})
+    page = client.get("/jobs", params={"platform": "fiverr"}).json()
+    assert page["total"] == 2
+    assert {j["platform"] for j in page["items"]} == {"fiverr"}
+    assert client.get("/jobs", params={"platform": "nope"}).status_code == 422

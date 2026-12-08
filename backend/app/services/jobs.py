@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from sqlmodel import Session, func, or_, select
 
 from app.ingest.hashing import content_hash
-from app.ingest.platforms import detect_platform
+from app.ingest.platforms import Platform, detect_platform
 from app.ingest.urls import normalize_url
 from app.models import Job
 from app.models._base import utcnow
@@ -37,7 +37,7 @@ def find_duplicate(session: Session, digest: str, canonical_url: str | None) -> 
 
 @dataclass
 class JobFilters:
-    pass
+    platform: Platform | None = None
 
 
 def list_jobs(
@@ -45,6 +45,8 @@ def list_jobs(
 ) -> tuple[list[Job], int]:
     """Return one page of jobs, newest first, plus the total that match."""
     query = select(Job)
+    if filters.platform is not None:
+        query = query.where(Job.platform == filters.platform.value)
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
     page = session.exec(
         query.order_by(Job.created_at.desc(), Job.id.desc()).offset(offset).limit(limit)
