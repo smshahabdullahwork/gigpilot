@@ -23,3 +23,24 @@ def test_extract_json_handles_common_wrappers(reply):
 def test_extract_json_rejects_bad_replies(reply):
     with pytest.raises(ParseError):
         extract_json(reply)
+
+
+def test_build_prompt_includes_text_and_hints():
+    from app.parsing.llm import build_prompt
+    from app.parsing.schema import Budget, ParsedJob
+
+    hints = ParsedJob(budget=Budget(type="hourly", min=25, max=40), skills=["Python"])
+    prompt = build_prompt("Need a Python dev", hints)
+    assert "Need a Python dev" in prompt
+    assert '"skills": ["Python"]' in prompt
+    assert '"type": "hourly"' in prompt
+
+
+def test_build_prompt_skips_empty_hints_and_truncates_long_text():
+    from app.parsing.llm import MAX_PROMPT_CHARS, build_prompt
+    from app.parsing.schema import ParsedJob
+
+    prompt = build_prompt("x" * (MAX_PROMPT_CHARS + 50), ParsedJob())
+    assert "[truncated]" in prompt
+    assert "already read" not in prompt
+    assert len(prompt) < MAX_PROMPT_CHARS + 100
