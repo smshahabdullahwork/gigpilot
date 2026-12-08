@@ -8,8 +8,10 @@ from sqlmodel import Session, func, or_, select
 from app.ingest.hashing import content_hash
 from app.ingest.platforms import Platform, detect_platform
 from app.ingest.urls import normalize_url
+from app.llm import LLMClient
 from app.models import Job
 from app.models._base import utcnow
+from app.parsing.parser import ParseOutcome, parse_job
 from app.schemas.jobs import JobCreate
 
 TITLE_MAX = 120
@@ -120,3 +122,18 @@ def _mark_seen(
     session.commit()
     session.refresh(existing)
     return IngestResult(job=existing, created=False)
+
+
+def parse_and_store(session: Session, job: Job, client: LLMClient | None = None) -> ParseOutcome:
+    """Run the parser on a stored job and save the structured fields on it."""
+    outcome = parse_job(job.raw_text, client)
+    job.parsed = outcome.parsed.model_dump(mode="json")
+    job.parsed_at = utcnow()
+    job.parsed_with_llm = outcome.used_llm
+    if outcome.parsed.title and job.title == derive_title(job.raw_text):
+        # The derived title is just the first line; a parsed title reads better.
+        job.title = outcome.parsed.title
+    session.add(job)
+    session.commit()
+    session.refresh(job)
+    return outcome

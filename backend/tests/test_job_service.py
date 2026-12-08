@@ -115,3 +115,26 @@ def test_insert_race_reraises_unrelated_integrity_errors(session, monkeypatch):
     monkeypatch.setattr(svc, "find_duplicate", lambda *a: None)
     with pytest.raises(IntegrityError):
         ingest_job(session, JobCreate(raw_text=TEXT))
+
+
+def test_parse_and_store_saves_fields_and_upgrades_derived_title(session):
+    from app.llm import FakeProvider, LLMClient
+    from app.services.jobs import parse_and_store
+
+    job = ingest_job(session, JobCreate(raw_text=TEXT)).job
+    fake = FakeProvider(['{"title": "Booking REST API", "skills": ["FastAPI"]}'])
+    outcome = parse_and_store(session, job, LLMClient("fake", "t", fake=fake))
+    assert outcome.used_llm
+    assert job.parsed["budget"] == {"type": "fixed", "min": 800, "max": 800, "currency": "USD"}
+    assert job.parsed_with_llm and job.parsed_at is not None
+    assert job.title == "Booking REST API"
+
+
+def test_parse_and_store_keeps_explicit_title_and_works_without_llm(session):
+    from app.services.jobs import parse_and_store
+
+    job = ingest_job(session, JobCreate(raw_text=TEXT, title="My title")).job
+    outcome = parse_and_store(session, job)
+    assert not outcome.used_llm and not job.parsed_with_llm
+    assert job.title == "My title"
+    assert job.parsed["skills"] == ["FastAPI", "REST API"]
