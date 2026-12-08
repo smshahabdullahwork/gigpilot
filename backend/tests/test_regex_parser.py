@@ -183,3 +183,35 @@ def test_extract_country(text, country):
     from app.parsing.regex import extract_client
 
     assert extract_client(text).country == country
+
+
+@pytest.mark.parametrize(
+    ("text", "proposals"),
+    [
+        ("Proposals: Less than 5", "less than 5"),
+        ("Proposals:  10 to 15", "10 to 15"),
+        ("Proposals: 50+", "50+"),
+        ("Over 100 applicants", "100+"),
+        ("34 applicants", "34"),
+        ("Be the first to apply", None),
+    ],
+)
+def test_extract_proposals(text, proposals):
+    from app.parsing.regex import extract_proposals
+
+    assert extract_proposals(text) == proposals
+
+
+@pytest.mark.parametrize(
+    ("text", "connects"),
+    [
+        ("6 Connects to submit a proposal", 6),
+        ("Required Connects to submit a proposal: 16", 16),
+        ("Send a proposal for: 12 Connects", 12),
+        ("Available Connects: 80", None),
+    ],
+)
+def test_extract_connects(text, connects):
+    from app.parsing.regex import extract_connects
+
+    assert extract_connects(text) == connects

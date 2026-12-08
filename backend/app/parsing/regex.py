@@ -163,6 +163,34 @@ def extract_client(text: str) -> ClientStats:
     return stats
 
 
+_PROPOSALS = re.compile(r"proposals\s*:\s*(less than \d+|\d+\s*to\s*\d+|\d+\+?)", re.IGNORECASE)
+_APPLICANTS = re.compile(r"\b(over\s+)?(\d[\d,]*)\s+applicants\b", re.IGNORECASE)
+_CONNECTS = re.compile(
+    r"(?:(\d+)\s+connects?\s+to\s+submit|connects?\s+to\s+submit[^:\n]*:\s*(\d+)"
+    r"|send a proposal for:?\s*(\d+)\s+connects?)",
+    re.IGNORECASE,
+)
+
+
+def extract_proposals(text: str) -> str | None:
+    """Competition level as shown on the page, e.g. ``"5 to 10"`` or ``"100+"``."""
+    match = _PROPOSALS.search(text)
+    if match:
+        return re.sub(r"\s+", " ", match.group(1).lower())
+    applicants = _APPLICANTS.search(text)
+    if applicants:
+        count = applicants.group(2).replace(",", "")
+        return f"{count}+" if applicants.group(1) else count
+    return None
+
+
+def extract_connects(text: str) -> int | None:
+    match = _CONNECTS.search(text)
+    if match is None:
+        return None
+    return int(next(g for g in match.groups() if g))
+
+
 def parse_money(token: str) -> tuple[float, str]:
     """``"$1.5k"`` -> ``(1500.0, "USD")``; ``"Rs. 50,000"`` -> ``(50000.0, "PKR")``."""
     match = _MONEY_PARTS.search(token)
