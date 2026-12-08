@@ -38,3 +38,20 @@ Every capture source ends at `POST /jobs`. The backend:
    the hash or canonical link matches (`app/services/jobs.py`).
 
 `GET /jobs` lists jobs newest first with platform, keyword and date filters.
+
+## Parse
+
+`app/parsing/` turns a stored job into a `ParsedJob` (budget, skills, duration, level,
+client stats, competition):
+
+```mermaid
+flowchart LR
+    T[raw text] --> R[regex pre-pass]
+    R -- hints --> L[LLM extraction]
+    R --> M[merge: regex wins]
+    L --> M
+    L -- error / bad JSON --> M
+    M --> J[(job.parsed)]
+```
+
+New jobs get the regex pass on capture by default; `POST /jobs/{id}/parse` adds the LLM.
