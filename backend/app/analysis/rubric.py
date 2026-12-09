@@ -3,7 +3,7 @@ dashboard can show the reasoning instead of a bare number."""
 
 import re
 
-from app.analysis.schema import CriterionScore
+from app.analysis.schema import CriterionScore, JobAnalysis
 from app.parsing.schema import ParsedJob
 
 
@@ -90,6 +90,15 @@ def score_competition(parsed: ParsedJob) -> CriterionScore:
     score = _band(count, COMPETITION_BANDS, top=1)
     return CriterionScore(
         score=score, reason=f"Around {count} proposals so far ({parsed.proposals})."
+    )
+
+
+def score_job(parsed: ParsedJob, profile_text: str) -> JobAnalysis:
+    return JobAnalysis(
+        skill_fit=score_skill_fit(parsed, profile_text),
+        budget=score_budget(parsed),
+        client_quality=score_client_quality(parsed),
+        competition=score_competition(parsed),
     )
 
 
