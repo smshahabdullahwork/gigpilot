@@ -26,3 +26,5 @@ class Job(SQLModel, table=True):
     # JobAnalysis (rubric scores with reasons) as JSON.
     analysis: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
     analyzed_at: datetime | None = None
+    # RedFlagReport as JSON from the scam check run with the analysis.
+    red_flags: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
