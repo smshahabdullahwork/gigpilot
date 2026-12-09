@@ -55,3 +55,20 @@ flowchart LR
 ```
 
 New jobs get the regex pass on capture by default; `POST /jobs/{id}/parse` adds the LLM.
+
+## Analyze
+
+`POST /jobs/{id}/analyze` runs a small LangGraph (`app/analysis/graph.py`):
+`ingest -> parse -> score`. The parse node reuses a stored parse when there is one. The
+score node (`app/analysis/rubric.py`) rates four criteria from 0 to 10, each with a reason:
+
+| Criterion | Based on |
+| --- | --- |
+| skill fit | requested skills found in the uploaded portfolio text |
+| budget | midpoint of the stated pay against typical hourly / fixed bands |
+| client quality | payment verified, rating, total spent, hires |
+| competition | proposal count shown on the posting |
+
+Missing data scores a neutral 5 and says so. `overall` is a weighted average (skill fit
+40%, client quality 25%, budget 20%, competition 15%). Results are stored on the job as
+`analysis` / `analyzed_at`.
