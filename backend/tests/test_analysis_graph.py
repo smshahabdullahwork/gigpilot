@@ -35,8 +35,19 @@ def test_graph_skips_parse_when_already_parsed():
         {"raw_text": POSTING, "profile_text": "FastAPI", "parsed": parsed}
     )
     assert out["parsed"] is parsed
-    assert llm.fake.calls == []
+    # only the red-flag pass may call the model, never the parser
+    systems = [m[0]["content"] for m in llm.fake.calls]
+    assert not any("extract structured data" in s for s in systems)
     assert out["analysis"].skill_fit.score == 0
+
+
+def test_graph_reports_red_flags():
+    out = build_graph().invoke({"raw_text": POSTING + "Message me on Telegram to start."})
+    assert [f.code for f in out["red_flags"].flags] == ["messaging_app_contact"]
+
+
+def test_graph_clean_posting_has_no_red_flags():
+    assert build_graph().invoke({"raw_text": POSTING})["red_flags"].flags == []
 
 
 def test_graph_survives_llm_failure():
