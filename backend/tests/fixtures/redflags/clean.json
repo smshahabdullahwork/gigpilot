@@ -1,0 +1,26 @@
+[
+  {
+    "name": "fastapi_contract",
+    "text": "Senior FastAPI developer for a three month contract. Hourly $40-$60. Payment method verified. You will build REST endpoints, write tests and deploy with Docker."
+  },
+  {
+    "name": "react_dashboard",
+    "text": "We need a React and TypeScript developer to build an analytics dashboard. Fixed price $2,500 paid through milestones on the platform."
+  },
+  {
+    "name": "client_pays_deposit",
+    "text": "We fund the first milestone as a deposit up front, so you are paid before work starts. Python scraping project, about two weeks."
+  },
+  {
+    "name": "paid_trial",
+    "text": "We run a paid trial week at your normal hourly rate before a longer engagement. Data engineering with Airflow and dbt."
+  },
+  {
+    "name": "mentions_crypto_app_work",
+    "text": "Build a mobile wallet UI in Flutter. Experience with Swift and Kotlin helps. Paid in USD via Upwork escrow."
+  },
+  {
+    "name": "plain_writing_job",
+    "text": "Technical writer to produce six blog posts about Kubernetes. $150 per article, due over the next month. Please share two published samples."
+  }
+]
