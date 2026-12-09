@@ -23,3 +23,6 @@ class Job(SQLModel, table=True):
     parsed: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
     parsed_at: datetime | None = None
     parsed_with_llm: bool = False
+    # JobAnalysis (rubric scores with reasons) as JSON.
+    analysis: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
+    analyzed_at: datetime | None = None
