@@ -82,3 +82,17 @@ severity (`low`, `medium`, `high`) and the matched text as evidence. `llm.py` as
 for anything the rules miss; a rule hit wins over an LLM flag with the same code, and an LLM
 failure just keeps the rule flags. The report is stored on the job as `red_flags` with its
 `max_severity`. Fixtures live in `tests/fixtures/redflags/` (12 scams, 6 clean postings).
+
+## Proposals
+
+`POST /jobs/{id}/proposals` (options: `tone` professional/friendly/concise, `length`
+short/medium/long) writes a draft:
+
+1. `app/proposals/projects.py` searches the Chroma portfolio with the job title, skills and
+   text, and keeps the best chunk of the top 2-3 distinct items (CV chunks only fill gaps).
+2. `prompt.py` + `writer.py` ask the LLM for JSON with `hook`, `proof`, `plan`, `question`,
+   told to use only the provided projects and stay under the length's word limit.
+3. The draft is saved as a `Proposal` (`status="draft"`) with its parts, tone, length and the
+   projects it drew on. `GET /jobs/{id}/proposals` lists drafts newest first.
+
+An unusable model reply returns 502 and nothing is saved.
