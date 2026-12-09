@@ -10,6 +10,7 @@ from app.ingest.platforms import Platform
 from app.llm import LLMClient, get_llm_client
 from app.models import Job
 from app.schemas.jobs import JobCreate, JobPage, JobRead
+from app.services.analysis import analyze_and_store
 from app.services.jobs import JobFilters, JobSort, ingest_job, list_jobs, parse_and_store
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -80,6 +81,18 @@ def create_job(
         if mode != "off":
             parse_and_store(session, result.job, llm if mode == "llm" else None)
     return JobRead.model_validate(result.job)
+
+
+@router.post(
+    "/{job_id}/analyze", response_model=JobRead, responses={404: {"description": "No such job"}}
+)
+def analyze_job(job_id: int, session: SessionDep, llm: ParserLLMDep) -> JobRead:
+    """Parse (if needed) and score a job on the rubric, with a reason for each score."""
+    job = session.get(Job, job_id)
+    if job is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "job not found")
+    analyze_and_store(session, job, llm)
+    return JobRead.model_validate(job)
 
 
 @router.post(
