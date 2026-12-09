@@ -34,6 +34,14 @@ RULES: list[Rule] = [
         r"|\boff[- ]platform\b|\bpersonal (?:e-?mail|gmail)\b"
         r"|[\w.+-]+@(?:gmail|yahoo|outlook|hotmail|proton(?:mail)?)\.\w+)",
     ),
+    _rule(
+        "upfront_payment",
+        Severity.HIGH,
+        "Asks you to pay money first (fees, equipment, deposit, training) before you earn.",
+        r"(?:\b(?:registration|training|security|application|onboarding) (?:fee|deposit)\b"
+        r"|\byou (?:must|need to|have to|will need to)\b[^.\n]{0,30}\b(?:pay|send|deposit|buy)\b"
+        r"|\bpurchase (?:your own )?(?:equipment|software|laptop)\b[^.\n]{0,40}\breimburs)",
+    ),
 ]
 
 

@@ -32,6 +32,22 @@ def test_off_platform_contact(text):
     assert "off_platform_contact" in codes(text)
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "A refundable registration fee of $50 is required.",
+        "You must pay a small deposit upfront.",
+        "Purchase your own laptop and we will reimburse you.",
+    ],
+)
+def test_upfront_payment(text):
+    assert "upfront_payment" in codes(text)
+
+
+def test_getting_paid_in_advance_is_not_flagged():
+    assert "upfront_payment" not in codes("We pay a deposit upfront to the freelancer.")
+
+
 def test_evidence_is_the_surrounding_text():
     flag = run_rules("Great job. Reach out on Telegram today.").flags[0]
     assert "Telegram" in flag.evidence
