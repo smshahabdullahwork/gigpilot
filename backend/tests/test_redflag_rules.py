@@ -80,6 +80,24 @@ def test_sensitive_info_request(text):
     assert "sensitive_info_request" in codes(text)
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Easy money from home, start today.",
+        "Earn $500 per day typing data.",
+        "Guaranteed income every week.",
+    ],
+)
+def test_too_good_to_be_true(text):
+    assert "too_good_to_be_true" in codes(text)
+
+
+def test_urgency_pressure_is_low_severity():
+    flag = run_rules("Need this done ASAP, apply right now.").flags[0]
+    assert flag.code == "urgency_pressure"
+    assert flag.severity == Severity.LOW
+
+
 def test_evidence_is_the_surrounding_text():
     flag = run_rules("Great job. Reach out on Telegram today.").flags[0]
     assert "Telegram" in flag.evidence

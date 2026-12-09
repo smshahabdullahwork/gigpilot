@@ -63,6 +63,20 @@ RULES: list[Rule] = [
         r"\b(?:passport|national id|id card|ssn|social security|bank (?:account|login|details)"
         r"|credit card|cnic|selfie with)\b",
     ),
+    _rule(
+        "too_good_to_be_true",
+        Severity.MEDIUM,
+        "Promises easy money or huge pay for little work, a common bait.",
+        r"(?:\beasy money\b|\bno experience (?:needed|required)\b[^.\n]{0,60}\$\s?\d"
+        r"|\bearn \$?\d[\d,]*\+? (?:per|a|/) ?(?:day|hour)\b|\bguaranteed (?:income|earnings)\b"
+        r"|\bget rich\b|\bpassive income\b)",
+    ),
+    _rule(
+        "urgency_pressure",
+        Severity.LOW,
+        "Pushes you to act immediately, which scammers use to stop you checking.",
+        r"\b(?:urgent(?:ly)?|asap|immediately|right now|today only|limited slots)\b",
+    ),
 ]
 
 
