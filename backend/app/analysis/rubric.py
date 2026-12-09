@@ -11,6 +11,36 @@ def _mentions(profile_text: str, skill: str) -> bool:
     return re.search(rf"(?<![\w+#]){re.escape(skill.lower())}(?![\w+#])", profile_text) is not None
 
 
+# (upper bound, score) steps in USD. Rough market bands for freelance software work.
+HOURLY_BANDS = [(10, 2), (20, 4), (35, 6), (60, 8)]
+FIXED_BANDS = [(100, 1), (300, 3), (1000, 5), (3000, 7), (10000, 9)]
+
+
+def _band(value: float, bands: list[tuple[int, int]], top: int = 10) -> float:
+    for limit, score in bands:
+        if value < limit:
+            return score
+    return top
+
+
+def score_budget(parsed: ParsedJob) -> CriterionScore:
+    """How well the stated pay compares with typical rates (judged on the midpoint)."""
+    b = parsed.budget
+    if b is None or (b.min is None and b.max is None):
+        return CriterionScore(score=5, reason="No budget stated, so pay is unknown.")
+    values = [v for v in (b.min, b.max) if v is not None]
+    mid = sum(values) / len(values)
+    if b.type == "hourly":
+        score = _band(mid, HOURLY_BANDS)
+        unit = f"{mid:g} {b.currency}/hr"
+    else:
+        score = _band(mid, FIXED_BANDS)
+        unit = f"{mid:g} {b.currency} fixed"
+    verdict = "low" if score <= 3 else "fair" if score <= 6 else "strong"
+    note = "" if b.currency == "USD" else " (bands assume USD)"
+    return CriterionScore(score=score, reason=f"About {unit} is a {verdict} budget{note}.")
+
+
 def score_skill_fit(parsed: ParsedJob, profile_text: str) -> CriterionScore:
     """Share of the skills the client asks for that appear in the user's own portfolio."""
     if not parsed.skills:
