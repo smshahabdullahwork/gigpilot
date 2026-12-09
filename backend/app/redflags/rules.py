@@ -1,0 +1,50 @@
+"""Pattern rules for scam signals. Each rule is a regex plus the severity and reason shown
+to the user; the matched text is kept as evidence."""
+
+import re
+from dataclasses import dataclass
+
+from app.redflags.schema import RedFlag, RedFlagReport, Severity
+
+
+@dataclass(frozen=True)
+class Rule:
+    code: str
+    severity: Severity
+    reason: str
+    pattern: re.Pattern[str]
+
+
+def _rule(code: str, severity: Severity, reason: str, pattern: str) -> Rule:
+    return Rule(code, severity, reason, re.compile(pattern, re.IGNORECASE))
+
+
+RULES: list[Rule] = [
+    _rule(
+        "messaging_app_contact",
+        Severity.HIGH,
+        "Asks you to move to Telegram or WhatsApp, away from the platform's protections.",
+        r"\b(?:telegram|whats\s?app|signal app|wechat|skype id|discord dm)\b",
+    ),
+]
+
+
+def run_rules(text: str) -> RedFlagReport:
+    flags = []
+    for rule in RULES:
+        match = rule.pattern.search(text)
+        if match:
+            flags.append(
+                RedFlag(
+                    code=rule.code,
+                    severity=rule.severity,
+                    reason=rule.reason,
+                    evidence=_context(text, match),
+                )
+            )
+    return RedFlagReport(flags=flags)
+
+
+def _context(text: str, match: re.Match[str], width: int = 40) -> str:
+    start, end = max(0, match.start() - width), min(len(text), match.end() + width)
+    return " ".join(text[start:end].split())
