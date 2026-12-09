@@ -41,6 +41,39 @@ def score_budget(parsed: ParsedJob) -> CriterionScore:
     return CriterionScore(score=score, reason=f"About {unit} is a {verdict} budget{note}.")
 
 
+def score_client_quality(parsed: ParsedJob) -> CriterionScore:
+    """Trust signals from the client's history: payment, rating, spend and hires."""
+    c = parsed.client
+    known = [v for v in (c.payment_verified, c.rating, c.total_spent, c.hires) if v is not None]
+    if not known:
+        return CriterionScore(score=5, reason="No client history shown, so quality is unknown.")
+    score = 5.0
+    notes: list[str] = []
+    if c.payment_verified is True:
+        score += 1.5
+        notes.append("payment verified")
+    elif c.payment_verified is False:
+        score -= 3
+        notes.append("payment not verified")
+    if c.rating is not None and (c.reviews or 0) > 0:
+        score += (c.rating - 4) * 2
+        notes.append(f"rated {c.rating:g} over {c.reviews} reviews")
+    if c.total_spent is not None:
+        if c.total_spent >= 10_000:
+            score += 1.5
+        elif c.total_spent >= 1_000:
+            score += 0.5
+        elif c.total_spent == 0:
+            score -= 1
+        notes.append(f"{c.total_spent:,.0f} spent")
+    if c.hires is not None:
+        notes.append(f"{c.hires} hires")
+        if c.hires >= 10:
+            score += 1
+    score = round(min(10.0, max(0.0, score)), 1)
+    return CriterionScore(score=score, reason="Client: " + ", ".join(notes) + ".")
+
+
 def score_skill_fit(parsed: ParsedJob, profile_text: str) -> CriterionScore:
     """Share of the skills the client asks for that appear in the user's own portfolio."""
     if not parsed.skills:
