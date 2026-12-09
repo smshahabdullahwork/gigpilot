@@ -74,6 +74,25 @@ def score_client_quality(parsed: ParsedJob) -> CriterionScore:
     return CriterionScore(score=score, reason="Client: " + ", ".join(notes) + ".")
 
 
+COMPETITION_BANDS = [(5, 10), (10, 8), (15, 6), (20, 5), (50, 3)]
+
+
+def score_competition(parsed: ParsedJob) -> CriterionScore:
+    """Fewer rival proposals means a better shot. Reads figures like '10 to 15' or '50+'."""
+    numbers = [int(n) for n in re.findall(r"\d+", parsed.proposals or "")]
+    if not numbers:
+        return CriterionScore(
+            score=5, reason="Proposal count not shown, so competition is unknown."
+        )
+    count = max(numbers)
+    if "less than" in (parsed.proposals or "").lower():
+        count = max(0, count - 1)
+    score = _band(count, COMPETITION_BANDS, top=1)
+    return CriterionScore(
+        score=score, reason=f"Around {count} proposals so far ({parsed.proposals})."
+    )
+
+
 def score_skill_fit(parsed: ParsedJob, profile_text: str) -> CriterionScore:
     """Share of the skills the client asks for that appear in the user's own portfolio."""
     if not parsed.skills:
