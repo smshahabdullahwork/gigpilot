@@ -2,6 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.analysis.schema import JobAnalysis
 from app.ingest.platforms import Platform
 from app.parsing.schema import ParsedJob
 
@@ -50,6 +51,8 @@ class JobRead(BaseModel):
     parsed: ParsedJob | None = None
     parsed_at: datetime | None = None
     parsed_with_llm: bool = False
+    analysis: JobAnalysis | None = None
+    analyzed_at: datetime | None = None
 
 
 class JobPage(BaseModel):
