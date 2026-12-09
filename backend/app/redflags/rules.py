@@ -42,6 +42,20 @@ RULES: list[Rule] = [
         r"|\byou (?:must|need to|have to|will need to)\b[^.\n]{0,30}\b(?:pay|send|deposit|buy)\b"
         r"|\bpurchase (?:your own )?(?:equipment|software|laptop)\b[^.\n]{0,40}\breimburs)",
     ),
+    _rule(
+        "unpaid_test",
+        Severity.MEDIUM,
+        "Wants free work (a test project or sample) before any payment.",
+        r"(?:\b(?:unpaid|free) (?:test|trial|sample|task|work|project)\b"
+        r"|\bpaid? (?:test|trial) (?:is )?not\b|\bwithout (?:pay|payment|compensation)\b"
+        r"|\bcomplete (?:a|the) (?:short |small )?(?:test|sample)[^.\n]{0,30}\bbefore\b)",
+    ),
+    _rule(
+        "crypto_payment",
+        Severity.MEDIUM,
+        "Payment in cryptocurrency or gift cards, which cannot be reversed or disputed.",
+        r"\b(?:bitcoin|btc|usdt|ethereum|crypto(?:currency)?|gift cards?|binance)\b",
+    ),
 ]
 
 

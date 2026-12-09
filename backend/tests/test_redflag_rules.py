@@ -48,6 +48,26 @@ def test_getting_paid_in_advance_is_not_flagged():
     assert "upfront_payment" not in codes("We pay a deposit upfront to the freelancer.")
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Applicants do a free test project first.",
+        "Work is done without payment during the trial week.",
+        "Complete a short test task before we proceed.",
+    ],
+)
+def test_unpaid_test(text):
+    assert "unpaid_test" in codes(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["We pay in USDT.", "Paid via Bitcoin wallet.", "Payment by Amazon gift cards."],
+)
+def test_crypto_payment(text):
+    assert "crypto_payment" in codes(text)
+
+
 def test_evidence_is_the_surrounding_text():
     flag = run_rules("Great job. Reach out on Telegram today.").flags[0]
     assert "Telegram" in flag.evidence
