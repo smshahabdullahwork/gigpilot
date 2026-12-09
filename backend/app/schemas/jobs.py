@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.analysis.schema import JobAnalysis
 from app.ingest.platforms import Platform
 from app.parsing.schema import ParsedJob
+from app.redflags.schema import RedFlagReport
 
 MIN_JOB_TEXT = 20
 MAX_JOB_TEXT = 50_000
@@ -53,6 +54,7 @@ class JobRead(BaseModel):
     parsed_with_llm: bool = False
     analysis: JobAnalysis | None = None
     analyzed_at: datetime | None = None
+    red_flags: RedFlagReport | None = None
 
 
 class JobPage(BaseModel):

@@ -1,6 +1,6 @@
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 
 class Severity(StrEnum):
@@ -24,6 +24,7 @@ class RedFlag(BaseModel):
 class RedFlagReport(BaseModel):
     flags: list[RedFlag] = Field(default_factory=list)
 
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def max_severity(self) -> Severity | None:
         if not self.flags:

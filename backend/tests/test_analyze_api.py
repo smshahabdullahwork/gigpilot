@@ -39,6 +39,23 @@ def test_analyze_returns_scores_with_reasons(client):
     assert resp.json()["analyzed_at"]
 
 
+def test_analyze_returns_red_flags(client):
+    _no_llm(client)
+    text = POSTING + "Please contact me on Telegram and pay a registration fee."
+    job = client.post("/jobs", json={"raw_text": text}).json()
+    flags = client.post(f"/jobs/{job['id']}/analyze").json()["red_flags"]
+    assert flags["max_severity"] == "high"
+    assert {f["code"] for f in flags["flags"]} == {"messaging_app_contact", "upfront_payment"}
+    assert client.get(f"/jobs/{job['id']}").json()["red_flags"] == flags
+
+
+def test_clean_job_has_empty_red_flags(client):
+    _no_llm(client)
+    job = client.post("/jobs", json={"raw_text": POSTING}).json()
+    flags = client.post(f"/jobs/{job['id']}/analyze").json()["red_flags"]
+    assert flags == {"flags": [], "max_severity": None}
+
+
 def test_analysis_persists_and_can_be_rerun(client):
     _no_llm(client)
     job = client.post("/jobs", json={"raw_text": POSTING}).json()
