@@ -1,4 +1,4 @@
-﻿# GigPilot roadmap
+# GigPilot roadmap
 
 Each day is one working session. The daily runner picks the first unchecked day, builds it, ticks it, and pushes.
 
@@ -6,12 +6,12 @@ Each day is one working session. The daily runner picks the first unchecked day,
 - [x] **Day 2, LLM layer + data model:** LiteLLM wrapper with provider/model from settings, retries, timeouts and a fake provider for tests. SQLModel models Job, Client, Proposal, ProfileItem. DB session + Alembic migrations. Tests.
 - [x] **Day 3, job ingestion API:** `POST /jobs` (raw text + optional URL), platform detection, URL normaliser, content-hash dedupe, `GET /jobs` with filters and pagination. Tests. Also `GET /jobs/{id}`, link-based dedupe, `seen_count`/`last_seen_at` and a `last_seen` sort. Nothing deferred.
 - [x] **Day 4, job parser:** LLM structured extraction to `ParsedJob` (budget, skills, duration, level, client stats). Regex pre-pass for cheap fields. Fixture tests with the fake LLM. Also `POST /jobs/{id}/parse`, parsed fields stored on the job, and `PARSE_ON_INGEST`. Deferred: live-provider extraction untested without an API key.
-- [ ] **Day 5, portfolio ingestion:** upload CV PDF, markdown project notes and GitHub repo READMEs. Chunking + embeddings into local Chroma. `GET /profile/search`. Tests.
-- [ ] **Day 6, LangGraph v1:** ingest → parse → score graph with an explainable rubric (skill fit, budget, client quality, competition, each 0-10 with a reason). `POST /jobs/{id}/analyze`. Tests.
+- [x] **Day 5, portfolio ingestion:** upload CV PDF, markdown project notes and GitHub repo READMEs. Chunking + embeddings into local Chroma. `GET /profile/search`. Tests. Also `GET /profile/items` and `DELETE /profile/items/{id}`; re-adding the same CV, note or repo replaces it. Default embedder is an offline hash embedder (`EMBEDDING_PROVIDER=hash`); real embeddings go through LiteLLM. Deferred: live embedding provider and live GitHub fetch untested without keys/network.
+- [ ] **Day 6, LangGraph v1:** ingest ? parse ? score graph with an explainable rubric (skill fit, budget, client quality, competition, each 0-10 with a reason). `POST /jobs/{id}/analyze`. Tests.
 - [ ] **Day 7, red-flag detector:** rules + LLM node for scam signals (off-platform contact, Telegram/WhatsApp asks, upfront payment, unpaid tests, crypto). Severity levels, 15+ fixtures. Tests.
 - [ ] **Day 8, proposal writer:** portfolio RAG picks the 2-3 most relevant projects and writes the proposal (hook, proof, plan, question) with length/tone settings. Saved as a draft. Tests.
-- [ ] **Day 9, critic + reviser loop:** critic scores specificity, relevance, clichés and length, and the reviser improves the draft. Max 2 loops. Tests.
-- [ ] **Day 10, Roman-Urdu mode:** brief in Roman Urdu/Urdu → English proposal, plus a "job explained in simple Urdu" summary. Language detection. Tests.
+- [ ] **Day 9, critic + reviser loop:** critic scores specificity, relevance, clich�s and length, and the reviser improves the draft. Max 2 loops. Tests.
+- [ ] **Day 10, Roman-Urdu mode:** brief in Roman Urdu/Urdu ? English proposal, plus a "job explained in simple Urdu" summary. Language detection. Tests.
 - [ ] **Day 11, interview prep + e2e:** likely client questions + clarifying questions node. End-to-end test from raw job text to final proposal.
 - [ ] **Day 12, dashboard skeleton:** Next.js 15 + Tailwind + shadcn/ui in `web/`. Job list with score badges and filters, API client.
 - [ ] **Day 13, job detail page:** score breakdown chart, red flags, parsed fields, proposal editor with regenerate.

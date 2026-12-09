@@ -59,7 +59,8 @@ docs/        Architecture notes
 - [x] LLM layer with a fake provider, data models and Alembic migrations
 - [x] Job capture API: `POST /jobs` with platform detection and dedupe, `GET /jobs` with filters
 - [x] Job parser: regex pre-pass plus LLM extraction into structured fields
-- [ ] Next: portfolio ingestion, scoring, red flags, proposals, dashboard, extension
+- [x] Portfolio ingestion: CV PDF, markdown notes and GitHub READMEs chunked into local Chroma, `GET /profile/search`
+- [ ] Next: scoring, red flags, proposals, dashboard, extension
 
 Full plan: [docs/ROADMAP.md](docs/ROADMAP.md).
 

@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     # What to parse when a new job is captured: nothing, the free regex pass, or regex + LLM.
     parse_on_ingest: Literal["off", "regex", "llm"] = "regex"
 
+    # Portfolio search. "hash" is an offline keyword-style embedder; otherwise a LiteLLM
+    # provider name (gemini, openai, ...) used with embedding_model.
+    embedding_provider: str = "hash"
+    embedding_model: str = "text-embedding-004"
+    chroma_path: str = "./chroma"
+
     database_url: str = "sqlite:///./gigpilot.db"
     # Create missing tables at startup. Handy for local SQLite; use Alembic in prod.
     db_auto_create: bool = True
