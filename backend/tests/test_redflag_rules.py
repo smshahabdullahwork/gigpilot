@@ -68,6 +68,18 @@ def test_crypto_payment(text):
     assert "crypto_payment" in codes(text)
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Send a photo of your passport to be verified.",
+        "Please share your bank account details so we can set up payroll.",
+        "Attach your CNIC and a selfie with it.",
+    ],
+)
+def test_sensitive_info_request(text):
+    assert "sensitive_info_request" in codes(text)
+
+
 def test_evidence_is_the_surrounding_text():
     flag = run_rules("Great job. Reach out on Telegram today.").flags[0]
     assert "Telegram" in flag.evidence

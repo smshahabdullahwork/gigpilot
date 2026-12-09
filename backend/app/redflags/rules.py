@@ -56,6 +56,13 @@ RULES: list[Rule] = [
         "Payment in cryptocurrency or gift cards, which cannot be reversed or disputed.",
         r"\b(?:bitcoin|btc|usdt|ethereum|crypto(?:currency)?|gift cards?|binance)\b",
     ),
+    _rule(
+        "sensitive_info_request",
+        Severity.HIGH,
+        "Asks for identity or banking details before any contract is in place.",
+        r"\b(?:passport|national id|id card|ssn|social security|bank (?:account|login|details)"
+        r"|credit card|cnic|selfie with)\b",
+    ),
 ]
 
 
