@@ -32,3 +32,6 @@ GET {{base}}/jobs/1
 
 ### Parse job 1 into structured fields (regex + LLM)
 POST {{base}}/jobs/1/parse
+
+### Score job 1 on the rubric (skill fit, budget, client quality, competition)
+POST {{base}}/jobs/1/analyze
