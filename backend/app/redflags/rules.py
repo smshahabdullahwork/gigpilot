@@ -26,6 +26,14 @@ RULES: list[Rule] = [
         "Asks you to move to Telegram or WhatsApp, away from the platform's protections.",
         r"\b(?:telegram|whats\s?app|signal app|wechat|skype id|discord dm)\b",
     ),
+    _rule(
+        "off_platform_contact",
+        Severity.MEDIUM,
+        "Wants to talk or pay outside the platform, which voids its payment protection.",
+        r"(?:\boutside (?:of )?(?:upwork|fiverr|linkedin|the platform)\b"
+        r"|\boff[- ]platform\b|\bpersonal (?:e-?mail|gmail)\b"
+        r"|[\w.+-]+@(?:gmail|yahoo|outlook|hotmail|proton(?:mail)?)\.\w+)",
+    ),
 ]
 
 

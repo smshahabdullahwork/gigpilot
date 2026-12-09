@@ -20,6 +20,18 @@ def test_messaging_app_contact(text):
     assert "messaging_app_contact" in codes(text)
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We can pay outside of Upwork to save fees.",
+        "Email me at hiring.team99@gmail.com with your CV.",
+        "This is an off-platform arrangement.",
+    ],
+)
+def test_off_platform_contact(text):
+    assert "off_platform_contact" in codes(text)
+
+
 def test_evidence_is_the_surrounding_text():
     flag = run_rules("Great job. Reach out on Telegram today.").flags[0]
     assert "Telegram" in flag.evidence
