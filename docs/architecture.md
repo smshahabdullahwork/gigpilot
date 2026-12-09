@@ -72,3 +72,13 @@ score node (`app/analysis/rubric.py`) rates four criteria from 0 to 10, each wit
 Missing data scores a neutral 5 and says so. `overall` is a weighted average (skill fit
 40%, client quality 25%, budget 20%, competition 15%). Results are stored on the job as
 `analysis` / `analyzed_at`.
+
+## Red flags
+
+`app/redflags/` checks every posting for scam signals during analyze. `rules.py` holds
+regex rules (messaging-app contact, off-platform pay or email, upfront fees, unpaid tests,
+crypto or gift cards, ID or bank requests, too-good-to-be-true pay, urgency), each with a
+severity (`low`, `medium`, `high`) and the matched text as evidence. `llm.py` asks the model
+for anything the rules miss; a rule hit wins over an LLM flag with the same code, and an LLM
+failure just keeps the rule flags. The report is stored on the job as `red_flags` with its
+`max_severity`. Fixtures live in `tests/fixtures/redflags/` (12 scams, 6 clean postings).
