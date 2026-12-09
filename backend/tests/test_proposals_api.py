@@ -1,0 +1,74 @@
+import json
+import uuid
+
+import chromadb
+import pytest
+
+from app.api.jobs import get_parser_llm
+from app.api.profile import get_store
+from app.api.proposals import get_writer_llm
+from app.llm import LLMClient
+from app.llm.fake import FakeProvider
+from app.profile.embeddings import HashEmbedder
+from app.profile.store import ProfileStore
+
+POSTING = "Need a FastAPI developer for a booking API\nFixed price: $1,500\nSkills: FastAPI"
+REPLY = json.dumps({"hook": "H", "proof": "P", "plan": "L", "question": "Q?"})
+
+
+@pytest.fixture
+def pc(client):
+    store = ProfileStore(chromadb.EphemeralClient(), HashEmbedder(), uuid.uuid4().hex)
+    client.app.dependency_overrides[get_store] = lambda: store
+    client.app.dependency_overrides[get_parser_llm] = lambda: None
+    fake = FakeProvider([REPLY])
+    client.app.dependency_overrides[get_writer_llm] = lambda: LLMClient("fake", "m", fake=fake)
+    client.fake = fake
+    return client
+
+
+def _job(c) -> int:
+    return c.post("/jobs", json={"raw_text": POSTING}).json()["id"]
+
+
+def test_draft_proposal_uses_portfolio_and_saves(pc):
+    pc.post("/profile/notes", json={"title": "Booking", "content": "Built a FastAPI booking API."})
+    job_id = _job(pc)
+    resp = pc.post(f"/jobs/{job_id}/proposals", json={"tone": "friendly", "length": "short"})
+    assert resp.status_code == 201
+    body = resp.json()
+    assert body["status"] == "draft"
+    assert body["parts"]["hook"] == "H"
+    assert body["tone"] == "friendly" and body["length"] == "short"
+    assert [p["title"] for p in body["projects_used"]] == ["Booking"]
+    assert "under 90 words" in pc.fake.calls[0][1]["content"]
+
+
+def test_options_are_optional(pc):
+    resp = pc.post(f"/jobs/{_job(pc)}/proposals")
+    assert resp.status_code == 201
+    assert resp.json()["tone"] == "professional"
+
+
+def test_invalid_option_is_422(pc):
+    assert pc.post(f"/jobs/{_job(pc)}/proposals", json={"tone": "rude"}).status_code == 422
+
+
+def test_list_returns_saved_drafts(pc):
+    job_id = _job(pc)
+    pc.post(f"/jobs/{job_id}/proposals")
+    pc.post(f"/jobs/{job_id}/proposals")
+    drafts = pc.get(f"/jobs/{job_id}/proposals").json()
+    assert len(drafts) == 2
+    assert drafts[0]["id"] > drafts[1]["id"]
+
+
+def test_unknown_job_is_404(pc):
+    assert pc.post("/jobs/404/proposals").status_code == 404
+    assert pc.get("/jobs/404/proposals").status_code == 404
+
+
+def test_bad_llm_reply_is_502(pc):
+    bad = FakeProvider(["no json here"])
+    pc.app.dependency_overrides[get_writer_llm] = lambda: LLMClient("fake", "m", fake=bad)
+    assert pc.post(f"/jobs/{_job(pc)}/proposals").status_code == 502

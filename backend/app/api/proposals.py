@@ -1,0 +1,63 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlmodel import Session
+
+from app.api.profile import StoreDep
+from app.db import get_session
+from app.llm import LLMClient, LLMError, get_llm_client
+from app.models import Job
+from app.proposals.schema import ProposalOptions
+from app.proposals.writer import ProposalError
+from app.schemas.proposals import ProposalRead
+from app.services.proposals import create_draft, list_proposals
+
+router = APIRouter(prefix="/jobs/{job_id}/proposals", tags=["proposals"])
+
+SessionDep = Annotated[Session, Depends(get_session)]
+
+
+def get_writer_llm() -> LLMClient:
+    """LLM used to write proposals. Overridden in tests."""
+    return get_llm_client()
+
+
+WriterDep = Annotated[LLMClient, Depends(get_writer_llm)]
+
+
+def _job_or_404(session: Session, job_id: int) -> Job:
+    job = session.get(Job, job_id)
+    if job is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "job not found")
+    return job
+
+
+@router.post(
+    "",
+    response_model=ProposalRead,
+    status_code=status.HTTP_201_CREATED,
+    responses={404: {"description": "No such job"}, 502: {"description": "The LLM failed"}},
+)
+def draft_proposal(
+    job_id: int,
+    session: SessionDep,
+    store: StoreDep,
+    llm: WriterDep,
+    options: ProposalOptions | None = None,
+) -> ProposalRead:
+    """Write a proposal from the best-matching portfolio projects and save it as a draft."""
+    job = _job_or_404(session, job_id)
+    try:
+        proposal = create_draft(session, store, job, options or ProposalOptions(), llm)
+    except (LLMError, ProposalError) as exc:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, f"could not write proposal: {exc}"
+        ) from exc
+    return ProposalRead.model_validate(proposal)
+
+
+@router.get("", response_model=list[ProposalRead], responses={404: {"description": "No such job"}})
+def get_proposals(job_id: int, session: SessionDep) -> list[ProposalRead]:
+    """Drafts for a job, newest first."""
+    _job_or_404(session, job_id)
+    return [ProposalRead.model_validate(p) for p in list_proposals(session, job_id)]
