@@ -1,0 +1,74 @@
+[
+  {
+    "name": "telegram_recruiter",
+    "text": "Data entry assistant needed. Interested candidates should text our recruiter on Telegram @jobs_hr_77 for the next steps.",
+    "codes": ["messaging_app_contact"],
+    "severity": "high"
+  },
+  {
+    "name": "whatsapp_only",
+    "text": "Simple social media task, $30 per task. Contact us via WhatsApp +44 7700 900123 to receive instructions.",
+    "codes": ["messaging_app_contact"],
+    "severity": "high"
+  },
+  {
+    "name": "pay_outside_upwork",
+    "text": "Long term web developer wanted. To avoid fees we pay outside of Upwork after the first milestone.",
+    "codes": ["off_platform_contact"],
+    "severity": "medium"
+  },
+  {
+    "name": "personal_gmail",
+    "text": "Send your portfolio to hr.recruit2024@gmail.com and we will reply the same day.",
+    "codes": ["off_platform_contact"],
+    "severity": "medium"
+  },
+  {
+    "name": "registration_fee",
+    "text": "Remote typing job. A refundable registration fee of $40 is required to activate your account.",
+    "codes": ["upfront_payment"],
+    "severity": "high"
+  },
+  {
+    "name": "buy_equipment_reimbursed",
+    "text": "Customer support agent. You will need to purchase your own laptop from our vendor and we will reimburse you with your first pay.",
+    "codes": ["upfront_payment"],
+    "severity": "high"
+  },
+  {
+    "name": "free_test_project",
+    "text": "Looking for a logo designer. Every applicant must do a free test project of three logo concepts before we pick someone.",
+    "codes": ["unpaid_test"],
+    "severity": "medium"
+  },
+  {
+    "name": "crypto_salary",
+    "text": "Frontend developer for a DeFi dashboard. Salary is paid weekly in USDT.",
+    "codes": ["crypto_payment"],
+    "severity": "medium"
+  },
+  {
+    "name": "gift_card_pay",
+    "text": "Personal assistant needed. Payment is made by Amazon gift cards every Friday.",
+    "codes": ["crypto_payment"],
+    "severity": "medium"
+  },
+  {
+    "name": "id_collection",
+    "text": "Before onboarding please send a photo of your passport and your bank account details for payroll setup.",
+    "codes": ["sensitive_info_request"],
+    "severity": "high"
+  },
+  {
+    "name": "easy_money",
+    "text": "Easy money! Earn $400 per day from home. Guaranteed income, no boss.",
+    "codes": ["too_good_to_be_true"],
+    "severity": "medium"
+  },
+  {
+    "name": "combo_scam",
+    "text": "URGENT hiring! Message us on Telegram. You must pay a small deposit first and then receive paid tasks in Bitcoin.",
+    "codes": ["messaging_app_contact", "upfront_payment", "crypto_payment", "urgency_pressure"],
+    "severity": "high"
+  }
+]
