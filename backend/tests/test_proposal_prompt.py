@@ -24,6 +24,25 @@ def test_prompt_without_projects_warns_against_inventing():
     assert "unknown" in prompt
 
 
+def test_roman_urdu_brief_is_labelled_and_proposal_stays_english():
+    brief = "mujhe FastAPI ka tajurba likho aur kaam jaldi ho jayega ye bhi batao"
+    prompt = build_prompt("t", "text", [], ProposalOptions(brief=brief))
+    assert "written in Roman Urdu" in prompt
+    assert brief in prompt
+    assert "natural English" in prompt
+
+
+def test_urdu_script_brief_is_labelled():
+    prompt = build_prompt("t", "text", [], ProposalOptions(brief="مجھے ایک ویب سائٹ بنوانی ہے"))
+    assert "written in Urdu" in prompt
+
+
+def test_no_or_blank_brief_adds_nothing():
+    plain = build_prompt("t", "text", [], ProposalOptions())
+    assert "own notes" not in plain
+    assert build_prompt("t", "text", [], ProposalOptions(brief="   ")) == plain
+
+
 def test_long_posting_is_truncated():
     prompt = build_prompt("t", "x" * 50_000, [], ProposalOptions())
     assert len(prompt) < 14_000
