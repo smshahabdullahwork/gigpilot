@@ -21,5 +21,16 @@ def test_env_overrides(monkeypatch):
     assert s.groq_api_key == "test-key"
 
 
+def test_refine_defaults_and_overrides(monkeypatch):
+    for key in ("REFINE_PROPOSALS", "MAX_REVISIONS", "CRITIC_PASS_SCORE"):
+        monkeypatch.delenv(key, raising=False)
+    s = Settings(_env_file=None)
+    assert (s.refine_proposals, s.max_revisions, s.critic_pass_score) == (True, 2, 8.0)
+    monkeypatch.setenv("REFINE_PROPOSALS", "false")
+    monkeypatch.setenv("CRITIC_PASS_SCORE", "9.5")
+    s = Settings(_env_file=None)
+    assert s.refine_proposals is False and s.critic_pass_score == 9.5
+
+
 def test_get_settings_is_cached():
     assert get_settings() is get_settings()
