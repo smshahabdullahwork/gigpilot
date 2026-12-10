@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     # What to parse when a new job is captured: nothing, the free regex pass, or regex + LLM.
     parse_on_ingest: Literal["off", "regex", "llm"] = "regex"
 
+    # Critic + reviser pass over new proposal drafts. Revisions are capped at 2 in code.
+    refine_proposals: bool = True
+    max_revisions: int = 2
+    critic_pass_score: float = 8.0
+
     # Portfolio search. "hash" is an offline keyword-style embedder; otherwise a LiteLLM
     # provider name (gemini, openai, ...) used with embedding_model.
     embedding_provider: str = "hash"
