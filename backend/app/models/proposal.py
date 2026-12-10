@@ -19,3 +19,7 @@ class Proposal(SQLModel, table=True):
     length: str | None = None
     # Portfolio items the proof was built from: [{item_id, title, kind}].
     projects_used: list[dict[str, Any]] | None = Field(default=None, sa_column=Column(JSON))
+    # Critic scores of the saved draft, the score it started from, and how many revisions it got.
+    critique: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
+    first_score: float | None = None
+    revisions: int = 0
