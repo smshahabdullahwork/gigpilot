@@ -1,4 +1,11 @@
-from app.proposals.checks import cliche_score, find_cliches, length_score, word_count
+from app.proposals.checks import (
+    cliche_score,
+    find_cliches,
+    job_terms,
+    length_score,
+    relevance_score,
+    word_count,
+)
 
 
 def _words(n: int) -> str:
@@ -43,3 +50,22 @@ def test_clean_text_scores_ten():
 def test_score_drops_and_floors_at_zero():
     assert cliche_score("Dear Sir, hardworking team player") == 1
     assert cliche_score("dear sir hardworking team player passionate about highly motivated") == 0
+
+
+def test_job_terms_put_skills_first():
+    terms = job_terms("API dev", "Need FastAPI and PostgreSQL. Booking booking booking system.")
+    assert terms[:2] == ["fastapi", "postgresql"]
+    assert "booking" in terms
+
+
+def test_job_terms_ignore_stopwords_and_cap():
+    assert "looking" not in job_terms(None, "looking looking looking someone zebra zebra")
+    many = " ".join(f"alpha{c}word" for c in "abcdefghijkl")
+    assert len(job_terms(None, many)) <= 8
+
+
+def test_relevance_counts_mentioned_terms():
+    terms = ["fastapi", "postgresql", "booking", "webhooks", "stripe"]
+    assert relevance_score("FastAPI booking flow with Stripe webhooks", terms) == 8
+    assert relevance_score("I do many things", terms) == 0
+    assert relevance_score("anything", []) == 10
