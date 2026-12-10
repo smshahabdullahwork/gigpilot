@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
 
 from app.api.profile import StoreDep
+from app.config import get_settings
 from app.db import get_session
 from app.llm import LLMClient, LLMError, get_llm_client
 from app.models import Job
@@ -44,11 +45,25 @@ def draft_proposal(
     store: StoreDep,
     llm: WriterDep,
     options: ProposalOptions | None = None,
+    refine: bool | None = None,
 ) -> ProposalRead:
-    """Write a proposal from the best-matching portfolio projects and save it as a draft."""
+    """Write a proposal from the best-matching portfolio projects and save it as a draft.
+
+    The critic scores it and the reviser improves it (max 2 loops) unless `refine=false`;
+    the default comes from REFINE_PROPOSALS."""
+    settings = get_settings()
     job = _job_or_404(session, job_id)
     try:
-        proposal = create_draft(session, store, job, options or ProposalOptions(), llm)
+        proposal = create_draft(
+            session,
+            store,
+            job,
+            options or ProposalOptions(),
+            llm,
+            refine_draft=settings.refine_proposals if refine is None else refine,
+            max_revisions=settings.max_revisions,
+            pass_score=settings.critic_pass_score,
+        )
     except (LLMError, ProposalError) as exc:
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY, f"could not write proposal: {exc}"
