@@ -7,6 +7,7 @@ import pytest
 from app.api.jobs import get_parser_llm
 from app.api.profile import get_store
 from app.api.proposals import get_writer_llm
+from app.config import get_settings
 from app.llm import LLMClient
 from app.llm.fake import FakeProvider
 from app.profile.embeddings import HashEmbedder
@@ -48,6 +49,32 @@ def test_options_are_optional(pc):
     resp = pc.post(f"/jobs/{_job(pc)}/proposals")
     assert resp.status_code == 201
     assert resp.json()["tone"] == "professional"
+
+
+def test_refine_false_skips_critic_and_reviser(pc):
+    resp = pc.post(f"/jobs/{_job(pc)}/proposals?refine=false")
+    assert resp.status_code == 201
+    body = resp.json()
+    assert body["critique"] is None and body["revisions"] == 0
+    assert len(pc.fake.calls) == 1
+
+
+def test_refine_default_returns_critique_scores(pc):
+    body = pc.post(f"/jobs/{_job(pc)}/proposals").json()
+    assert body["critique"]["overall"] <= 10
+    assert set(body["critique"]) >= {"specificity", "relevance", "cliches", "length", "issues"}
+    assert body["first_score"] is not None
+    assert body["revisions"] <= 2
+
+
+def test_refine_setting_turns_it_off(pc, monkeypatch):
+    monkeypatch.setenv("REFINE_PROPOSALS", "false")
+    get_settings.cache_clear()
+    try:
+        assert pc.post(f"/jobs/{_job(pc)}/proposals").json()["critique"] is None
+        assert pc.post(f"/jobs/{_job(pc)}/proposals?refine=true").json()["critique"] is not None
+    finally:
+        get_settings.cache_clear()
 
 
 def test_invalid_option_is_422(pc):
