@@ -50,6 +50,42 @@ def test_prompt_includes_the_picked_project(db, store, job):
     assert "[Shop API]" in llm.fake.calls[0][1]["content"]
 
 
+def _routing_llm(first: dict, revised: dict) -> LLMClient:
+    scores = json.dumps(dict(specificity=9, relevance=9, cliches=10, length=9, issues=[]))
+    drafts = iter([first, revised])
+
+    def respond(messages: list[dict]) -> str:
+        system = messages[0]["content"]
+        if "strict editor" in system:
+            return scores
+        return json.dumps(next(drafts))
+
+    return LLMClient("fake", "m", fake=FakeProvider(respond), max_retries=1)
+
+
+def test_refine_saves_improved_draft_with_scores(db, store, job):
+    weak = dict(hook="Dear Sir", proof="I am good", plan="ok", question="Ok?")
+    strong = dict(
+        hook="Your FastAPI PostgreSQL backend needs a clean schema first.",
+        proof="My Shop API used FastAPI and PostgreSQL in production for 40 orders a day.",
+        plan="Model the schema. Add migrations. Write tests for every backend endpoint.",
+        question="Which tables must stay backward compatible during the move to PostgreSQL?",
+    )
+    proposal = create_draft(
+        db, store, job, ProposalOptions(), _routing_llm(weak, strong), refine_draft=True
+    )
+    assert proposal.revisions == 1
+    assert proposal.parts["hook"] == strong["hook"]
+    assert proposal.first_score < proposal.critique["overall"]
+    assert set(proposal.critique) >= {"specificity", "relevance", "cliches", "length", "issues"}
+
+
+def test_refine_is_off_by_default(db, store, job):
+    proposal = create_draft(db, store, job, ProposalOptions(), _llm())
+    assert proposal.critique is None and proposal.first_score is None
+    assert proposal.revisions == 0
+
+
 def test_list_is_newest_first(db, store, job):
     first = create_draft(db, store, job, ProposalOptions(), _llm())
     second = create_draft(db, store, job, ProposalOptions(), _llm())
