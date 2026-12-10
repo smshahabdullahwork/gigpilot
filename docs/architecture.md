@@ -96,3 +96,18 @@ short/medium/long) writes a draft:
    projects it drew on. `GET /jobs/{id}/proposals` lists drafts newest first.
 
 An unusable model reply returns 502 and nothing is saved.
+
+### Critic and reviser
+
+After writing, `refine.py` runs a critique/revise loop (disable per request with
+`?refine=false`, or globally with `REFINE_PROPOSALS=false`):
+
+1. `rule_critic.py` scores the draft 0-10 on specificity, relevance, cliches and length using
+   cheap checks from `checks.py` (stock phrases, word limit, job terms mentioned). It is free and
+   offline, and it lists what to fix.
+2. `critic.py` asks the LLM for the same four scores and merges them, taking the harsher score per
+   criterion. If the LLM critic fails, the rule critique is used alone.
+3. If the average is under `CRITIC_PASS_SCORE` (8.0), `reviser.py` rewrites the draft using the
+   issues. At most 2 revisions (`MAX_REVISIONS`, capped in code). A revision that does not score
+   higher than the current draft is dropped and ends the loop; a reviser failure keeps the draft.
+4. The saved proposal carries `critique`, `first_score` and `revisions`.
