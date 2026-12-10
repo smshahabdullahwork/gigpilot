@@ -4,8 +4,30 @@ from app.proposals.checks import (
     job_terms,
     length_score,
     relevance_score,
+    specificity_score,
     word_count,
 )
+from app.proposals.schema import ProposalDraft
+
+
+def _draft(**kw):
+    base = dict(hook="h", proof="p", plan="l", question="q")
+    return ProposalDraft(**{**base, **kw})
+
+
+def test_specificity_full_marks():
+    d = _draft(
+        hook="Your FastAPI booking API needs safe retries.",
+        proof="I cut checkout errors 40% on a shop API.",
+        plan="Audit the webhooks. Add idempotency keys. Load test.",
+        question="Which payment provider sends the booking webhooks today?",
+    )
+    assert specificity_score(d, ["fastapi", "booking"]) == 10
+
+
+def test_generic_draft_scores_low():
+    d = _draft(hook="Hello there", proof="I am good", plan="I will do it", question="Ok?")
+    assert specificity_score(d, ["fastapi"]) == 0
 
 
 def _words(n: int) -> str:
