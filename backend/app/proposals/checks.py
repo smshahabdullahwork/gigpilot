@@ -1,3 +1,8 @@
+import re
+from collections import Counter
+
+from app.parsing.skills import extract_skills
+
 CLICHES = (
     "i am writing to apply",
     "i'm writing to apply",
@@ -26,6 +31,36 @@ def find_cliches(text: str) -> list[str]:
     """Stock proposal phrases found in the text, in the order of the CLICHES list."""
     lowered = text.lower().replace("’", "'")
     return [phrase for phrase in CLICHES if phrase in lowered]
+
+
+_STOPWORDS = frozenset(
+    "about above after again also another because before being between build could doing "
+    "every first great having looking might need needs should their there these things those "
+    "through under until using want wanted which while will with within would write years "
+    "your experience project work working please must have that this from they them".split()
+)
+MAX_TERMS = 8
+
+
+def job_terms(title: str | None, raw_text: str) -> list[str]:
+    """Words that make this job its own: known skills first, then its most repeated long words."""
+    text = f"{title or ''}\n{raw_text}"
+    terms = [s.lower() for s in extract_skills(text)]
+    words = re.findall(r"[a-z][a-z+#.-]{4,}", text.lower())
+    counts = Counter(w.strip(".-") for w in words if w not in _STOPWORDS)
+    for word, _ in counts.most_common():
+        if word not in terms:
+            terms.append(word)
+    return terms[:MAX_TERMS]
+
+
+def relevance_score(text: str, terms: list[str]) -> int:
+    """How many of the job's terms the draft mentions; hitting 5 of them is a full score."""
+    if not terms:
+        return 10
+    lowered = text.lower()
+    hits = sum(1 for t in terms if t in lowered)
+    return min(10, round(10 * hits / min(len(terms), 5)))
 
 
 def word_count(text: str) -> int:
