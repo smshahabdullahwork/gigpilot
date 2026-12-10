@@ -5,6 +5,7 @@ from app.models import Job, Proposal
 from app.parsing.schema import ParsedJob
 from app.profile.store import ProfileStore
 from app.proposals.projects import build_query, pick_projects
+from app.proposals.refine import MAX_LOOPS, PASS_SCORE, refine
 from app.proposals.schema import ProposalOptions
 from app.proposals.writer import write_proposal
 
@@ -15,16 +16,41 @@ def create_draft(
     job: Job,
     options: ProposalOptions,
     llm: LLMClient,
+    *,
+    refine_draft: bool = False,
+    max_revisions: int = MAX_LOOPS,
+    pass_score: float = PASS_SCORE,
 ) -> Proposal:
-    """Pick the best portfolio projects, write the proposal and save it as a draft."""
+    """Pick the best portfolio projects, write the proposal and save it as a draft.
+
+    With refine_draft the critic scores it and the reviser improves it (max 2 loops)."""
     parsed = ParsedJob.model_validate(job.parsed) if job.parsed else None
     projects = pick_projects(store, build_query(job.title, parsed, job.raw_text))
     draft = write_proposal(job.title, job.raw_text, projects, options, llm)
+    critique = None
+    first_score = None
+    revisions = 0
+    if refine_draft:
+        result = refine(
+            job.title,
+            job.raw_text,
+            draft,
+            options,
+            llm,
+            max_loops=max_revisions,
+            pass_score=pass_score,
+        )
+        draft, revisions = result.draft, result.revisions
+        critique = result.critique.model_dump() | {"overall": result.critique.overall}
+        first_score = result.first_critique.overall
     proposal = Proposal(
         job_id=job.id,  # type: ignore[arg-type]
         body=draft.body,
         status="draft",
         parts=draft.model_dump(),
+        critique=critique,
+        first_score=first_score,
+        revisions=revisions,
         tone=options.tone.value,
         length=options.length.value,
         projects_used=[{"item_id": p.item_id, "title": p.title, "kind": p.kind} for p in projects],
