@@ -38,3 +38,32 @@ def test_migrations_upgrade_keep_existing_jobs_and_downgrade(monkeypatch, tmp_pa
     command.downgrade(cfg, "base")
     assert "job" not in sa.inspect(engine).get_table_names()
     engine.dispose()
+
+
+def test_proposal_critique_columns_default_for_old_rows(monkeypatch, tmp_path):
+    url = f"sqlite:///{(tmp_path / 'p.db').as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    cfg = _config(url)
+
+    command.upgrade(cfg, "0006")
+    engine = sa.create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            sa.text("INSERT INTO job (raw_text, created_at) VALUES ('j', CURRENT_TIMESTAMP)")
+        )
+        conn.execute(
+            sa.text(
+                "INSERT INTO proposal (job_id, body, status, created_at) "
+                "VALUES (1, 'b', 'draft', CURRENT_TIMESTAMP)"
+            )
+        )
+
+    command.upgrade(cfg, "0007")
+    with engine.connect() as conn:
+        row = conn.execute(sa.text("SELECT critique, first_score, revisions FROM proposal")).one()
+    assert row.critique is None and row.first_score is None and row.revisions == 0
+
+    command.downgrade(cfg, "0006")
+    cols = {c["name"] for c in sa.inspect(engine).get_columns("proposal")}
+    assert not {"critique", "first_score", "revisions"} & cols
+    engine.dispose()
