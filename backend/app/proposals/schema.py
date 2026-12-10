@@ -1,6 +1,6 @@
 from enum import StrEnum
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class Tone(StrEnum):
@@ -22,6 +22,8 @@ class Length(StrEnum):
 class ProposalOptions(BaseModel):
     tone: Tone = Tone.PROFESSIONAL
     length: Length = Length.MEDIUM
+    # The freelancer's own notes on how to pitch, in English, Roman Urdu or Urdu.
+    brief: str | None = Field(default=None, max_length=2000)
 
 
 class ProposalDraft(BaseModel):
