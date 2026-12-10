@@ -1,3 +1,4 @@
+from app.language import Language, detect_language
 from app.parsing.llm import MAX_PROMPT_CHARS
 from app.proposals.projects import RelevantProject
 from app.proposals.schema import ProposalOptions
@@ -14,6 +15,22 @@ Reply with ONE JSON object and nothing else:
 No greetings like "Dear Sir", no "I am writing to apply", no filler praise."""
 
 
+def _brief_section(brief: str | None) -> str:
+    """The freelancer's own notes. Urdu and Roman Urdu are understood, the proposal is English."""
+    if not brief or not brief.strip():
+        return ""
+    language = detect_language(brief)
+    note = {
+        Language.URDU: "written in Urdu",
+        Language.ROMAN_URDU: "written in Roman Urdu (Urdu in Latin letters)",
+        Language.ENGLISH: "written in English",
+    }[language]
+    return (
+        f"Freelancer's own notes on how to pitch ({note}). Follow them, but write the whole "
+        f"proposal in natural English and do not quote the notes:\n<<<\n{brief.strip()}\n>>>\n\n"
+    )
+
+
 def build_prompt(
     title: str | None,
     raw_text: str,
@@ -28,6 +45,7 @@ def build_prompt(
     return (
         f"Job title: {title or 'unknown'}\n\nJob posting:\n<<<\n{body}\n>>>\n\n"
         f"Freelancer's relevant projects:\n{shown}\n\n"
+        f"{_brief_section(options.brief)}"
         f"Tone: {options.tone.value}. Keep the whole proposal under "
         f"{options.length.max_words} words."
     )
