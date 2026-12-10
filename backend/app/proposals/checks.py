@@ -2,6 +2,7 @@ import re
 from collections import Counter
 
 from app.parsing.skills import extract_skills
+from app.proposals.schema import ProposalDraft
 
 CLICHES = (
     "i am writing to apply",
@@ -61,6 +62,21 @@ def relevance_score(text: str, terms: list[str]) -> int:
     lowered = text.lower()
     hits = sum(1 for t in terms if t in lowered)
     return min(10, round(10 * hits / min(len(terms), 5)))
+
+
+def specificity_score(draft: ProposalDraft, terms: list[str]) -> int:
+    """Rewards a hook that names something from the job, concrete proof, a real plan and a
+    question that is actually a question."""
+    score = 0
+    if any(t in draft.hook.lower() for t in terms):
+        score += 4
+    if re.search(r"\d", draft.proof) or sum(t in draft.proof.lower() for t in terms) >= 1:
+        score += 2
+    if len(re.findall(r"[.;\n]|\d\)", draft.plan)) >= 2 or len(draft.plan.split()) >= 20:
+        score += 2
+    if draft.question.strip().endswith("?") and len(draft.question.split()) >= 6:
+        score += 2
+    return score
 
 
 def word_count(text: str) -> int:
