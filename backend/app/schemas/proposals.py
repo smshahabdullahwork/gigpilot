@@ -11,6 +11,15 @@ class ProjectUsed(BaseModel):
     kind: str
 
 
+class CritiqueRead(BaseModel):
+    specificity: int
+    relevance: int
+    cliches: int
+    length: int
+    overall: float
+    issues: list[str] = []
+
+
 class ProposalRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -22,4 +31,7 @@ class ProposalRead(BaseModel):
     tone: str | None = None
     length: str | None = None
     projects_used: list[ProjectUsed] | None = None
+    critique: CritiqueRead | None = None
+    first_score: float | None = None
+    revisions: int = 0
     created_at: datetime
