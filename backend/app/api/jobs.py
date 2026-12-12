@@ -11,6 +11,7 @@ from app.language import detect_language
 from app.language.explain import ExplainError, explain_job
 from app.llm import LLMClient, LLMError, get_llm_client
 from app.models import Job
+from app.prep import InterviewPrep, PrepError, prepare_interview
 from app.schemas.jobs import JobCreate, JobPage, JobRead
 from app.schemas.language import JobExplanation
 from app.services.analysis import analyze_and_store
@@ -123,6 +124,30 @@ def explain_job_in_urdu(job_id: int, session: SessionDep, llm: ExplainLLMDep) ->
     return JobExplanation(
         job_id=job_id, posting_language=detect_language(job.raw_text), **result.model_dump()
     )
+
+
+def get_prep_llm() -> LLMClient:
+    """LLM used for interview prep. Overridden in tests."""
+    return get_llm_client()
+
+
+PrepLLMDep = Annotated[LLMClient, Depends(get_prep_llm)]
+
+
+@router.post(
+    "/{job_id}/prep",
+    response_model=InterviewPrep,
+    responses={404: {"description": "No such job"}, 502: {"description": "The LLM failed"}},
+)
+def prepare_for_client(job_id: int, session: SessionDep, llm: PrepLLMDep) -> InterviewPrep:
+    """Likely client questions plus clarifying questions to ask before bidding."""
+    job = session.get(Job, job_id)
+    if job is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "job not found")
+    try:
+        return prepare_interview(job.title, job.raw_text, llm)
+    except (LLMError, PrepError) as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"could not prepare: {exc}") from exc
 
 
 @router.post(
