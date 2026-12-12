@@ -12,7 +12,7 @@ Each day is one working session. The daily runner picks the first unchecked day,
 - [x] **Day 8, proposal writer:** portfolio RAG picks the 2-3 most relevant projects and writes the proposal (hook, proof, plan, question) with length/tone settings. Saved as a draft. Tests. Endpoints: `POST/GET /jobs/{id}/proposals`. Deferred: live-provider writing untested without an API key.
 - [x] **Day 9, critic + reviser loop:** critic scores specificity, relevance, clich�s and length, and the reviser improves the draft. Max 2 loops. Tests. Rule critic (offline) merged with an LLM critic; `?refine=false` and `REFINE_PROPOSALS` switch it off. Deferred: live-provider critic untested without an API key.
 - [x] **Day 10, Roman-Urdu mode:** brief in Roman Urdu/Urdu ? English proposal, plus a "job explained in simple Urdu" summary. Language detection. Tests. Also `POST /jobs/{id}/explain` and a `brief` option on proposals. Deferred: live-provider Urdu output untested without an API key.
-- [ ] **Day 11, interview prep + e2e:** likely client questions + clarifying questions node. End-to-end test from raw job text to final proposal.
+- [x] **Day 11, interview prep + e2e:** likely client questions + clarifying questions node. End-to-end test from raw job text to final proposal. Endpoint: `POST /jobs/{id}/prep`. Deferred: live-provider prep untested without an API key.
 - [ ] **Day 12, dashboard skeleton:** Next.js 15 + Tailwind + shadcn/ui in `web/`. Job list with score badges and filters, API client.
 - [ ] **Day 13, job detail page:** score breakdown chart, red flags, parsed fields, proposal editor with regenerate.
 - [ ] **Day 14, approval queue:** proposal statuses (draft/approved/sent/replied/hired/lost), transitions API + UI, copy-to-clipboard.
