@@ -7,9 +7,12 @@ from sqlmodel import Session
 from app.config import get_settings
 from app.db import get_session
 from app.ingest.platforms import Platform
-from app.llm import LLMClient, get_llm_client
+from app.language import detect_language
+from app.language.explain import ExplainError, explain_job
+from app.llm import LLMClient, LLMError, get_llm_client
 from app.models import Job
 from app.schemas.jobs import JobCreate, JobPage, JobRead
+from app.schemas.language import JobExplanation
 from app.services.analysis import analyze_and_store
 from app.services.jobs import JobFilters, JobSort, ingest_job, list_jobs, parse_and_store
 
@@ -93,6 +96,33 @@ def analyze_job(job_id: int, session: SessionDep, llm: ParserLLMDep) -> JobRead:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "job not found")
     analyze_and_store(session, job, llm)
     return JobRead.model_validate(job)
+
+
+def get_explain_llm() -> LLMClient:
+    """LLM used for Urdu explanations. Overridden in tests."""
+    return get_llm_client()
+
+
+ExplainLLMDep = Annotated[LLMClient, Depends(get_explain_llm)]
+
+
+@router.post(
+    "/{job_id}/explain",
+    response_model=JobExplanation,
+    responses={404: {"description": "No such job"}, 502: {"description": "The LLM failed"}},
+)
+def explain_job_in_urdu(job_id: int, session: SessionDep, llm: ExplainLLMDep) -> JobExplanation:
+    """Explain a job in simple Urdu (script and Roman Urdu) with key points."""
+    job = session.get(Job, job_id)
+    if job is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "job not found")
+    try:
+        result = explain_job(job.title, job.raw_text, llm)
+    except (LLMError, ExplainError) as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"could not explain job: {exc}") from exc
+    return JobExplanation(
+        job_id=job_id, posting_language=detect_language(job.raw_text), **result.model_dump()
+    )
 
 
 @router.post(
