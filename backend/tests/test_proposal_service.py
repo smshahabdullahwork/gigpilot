@@ -10,7 +10,7 @@ from app.models import Job
 from app.profile.embeddings import HashEmbedder
 from app.profile.store import ProfileStore
 from app.proposals.schema import Length, ProposalOptions, Tone
-from app.services.proposals import create_draft, list_proposals
+from app.services.proposals import create_draft, get_proposal, list_proposals, update_body
 
 REPLY = json.dumps({"hook": "H", "proof": "P", "plan": "L", "question": "Q?"})
 
@@ -90,3 +90,18 @@ def test_list_is_newest_first(db, store, job):
     first = create_draft(db, store, job, ProposalOptions(), _llm())
     second = create_draft(db, store, job, ProposalOptions(), _llm())
     assert [p.id for p in list_proposals(db, job.id)] == [second.id, first.id]
+
+
+def test_update_body_saves_edit(db, store, job):
+    proposal = create_draft(db, store, job, ProposalOptions(), _llm())
+    updated = update_body(db, proposal, "my own words")
+    assert updated.body == "my own words"
+    assert updated.parts["hook"] == "H"
+    assert updated.status == "draft"
+
+
+def test_get_proposal_checks_job(db, store, job):
+    proposal = create_draft(db, store, job, ProposalOptions(), _llm())
+    assert get_proposal(db, job.id, proposal.id).id == proposal.id
+    assert get_proposal(db, job.id + 1, proposal.id) is None
+    assert get_proposal(db, job.id, 9999) is None

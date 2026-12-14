@@ -64,3 +64,19 @@ def create_draft(
 def list_proposals(session: Session, job_id: int) -> list[Proposal]:
     stmt = select(Proposal).where(Proposal.job_id == job_id).order_by(Proposal.id.desc())  # type: ignore[attr-defined]
     return list(session.exec(stmt).all())
+
+
+def get_proposal(session: Session, job_id: int, proposal_id: int) -> Proposal | None:
+    proposal = session.get(Proposal, proposal_id)
+    if proposal is None or proposal.job_id != job_id:
+        return None
+    return proposal
+
+
+def update_body(session: Session, proposal: Proposal, body: str) -> Proposal:
+    """Save a hand edit. The generated parts stay as written; only the final text changes."""
+    proposal.body = body
+    session.add(proposal)
+    session.commit()
+    session.refresh(proposal)
+    return proposal
