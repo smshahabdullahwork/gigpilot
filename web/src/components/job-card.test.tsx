@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { JobCard } from "./job-card";
 import type { Job } from "@/lib/types";
 
@@ -21,6 +21,8 @@ const base: Job = {
 };
 
 describe("JobCard", () => {
+  afterEach(cleanup);
+
   it("renders title, score, platform and flags", () => {
     render(<JobCard job={base} />);
     expect(screen.getByText("React dashboard")).toBeTruthy();
@@ -34,5 +36,11 @@ describe("JobCard", () => {
     render(<JobCard job={{ ...base, title: null, analysis: null, red_flags: null }} />);
     expect(screen.getByText("Untitled job")).toBeTruthy();
     expect(screen.getByText("not scored")).toBeTruthy();
+  });
+
+  it("links to the job detail page", () => {
+    render(<JobCard job={base} />);
+    const link = screen.getByText("React dashboard").closest("a");
+    expect(link?.getAttribute("href")).toBe(`/jobs/${base.id}`);
   });
 });
