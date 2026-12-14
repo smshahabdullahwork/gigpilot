@@ -116,3 +116,52 @@ def test_edit_proposal_errors(pc):
     assert pc.patch(f"/jobs/{job_id}/proposals/999", json={"body": "x"}).status_code == 404
     assert pc.patch(f"/jobs/999/proposals/{pid}", json={"body": "x"}).status_code == 404
     assert pc.patch(f"/jobs/{job_id}/proposals/{pid}", json={"body": "  "}).status_code == 422
+
+
+def _approved(pc) -> tuple[int, int]:
+    job_id = _job(pc)
+    pid = pc.post(f"/jobs/{job_id}/proposals").json()["id"]
+    resp = pc.post(f"/jobs/{job_id}/proposals/{pid}/status", json={"status": "approved"})
+    assert resp.status_code == 200
+    return job_id, pid
+
+
+def test_status_moves_forward_and_lists_next_options(pc):
+    job_id, pid = _approved(pc)
+    resp = pc.post(f"/jobs/{job_id}/proposals/{pid}/status", json={"status": "sent"})
+    assert resp.json()["status"] == "sent"
+    assert resp.json()["next_statuses"] == ["replied", "lost"]
+
+
+def test_new_draft_offers_approve_or_lose(pc):
+    job_id = _job(pc)
+    body = pc.post(f"/jobs/{job_id}/proposals").json()
+    assert body["next_statuses"] == ["approved", "lost"]
+
+
+def test_skipping_approval_is_a_conflict(pc):
+    job_id = _job(pc)
+    pid = pc.post(f"/jobs/{job_id}/proposals").json()["id"]
+    resp = pc.post(f"/jobs/{job_id}/proposals/{pid}/status", json={"status": "sent"})
+    assert resp.status_code == 409
+    assert pc.get(f"/jobs/{job_id}/proposals").json()[0]["status"] == "draft"
+
+
+def test_status_errors(pc):
+    job_id = _job(pc)
+    pid = pc.post(f"/jobs/{job_id}/proposals").json()["id"]
+    url = f"/jobs/{job_id}/proposals"
+    assert pc.post(f"{url}/999/status", json={"status": "approved"}).status_code == 404
+    assert pc.post("/jobs/999/proposals/1/status", json={"status": "approved"}).status_code == 404
+    assert pc.post(f"{url}/{pid}/status", json={"status": "nope"}).status_code == 422
+
+
+def test_queue_lists_by_status(pc):
+    job_id, approved_id = _approved(pc)
+    pc.post(f"/jobs/{job_id}/proposals")
+    everything = pc.get("/proposals").json()
+    assert len(everything) == 2
+    queue = pc.get("/proposals", params={"status": "approved"}).json()
+    assert [p["id"] for p in queue] == [approved_id]
+    assert pc.get("/proposals", params={"status": "bogus"}).status_code == 422
+    assert pc.get("/proposals", params={"limit": 0}).status_code == 422
