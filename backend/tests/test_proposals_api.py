@@ -99,3 +99,20 @@ def test_bad_llm_reply_is_502(pc):
     bad = FakeProvider(["no json here"])
     pc.app.dependency_overrides[get_writer_llm] = lambda: LLMClient("fake", "m", fake=bad)
     assert pc.post(f"/jobs/{_job(pc)}/proposals").status_code == 502
+
+
+def test_edit_proposal_body(pc):
+    job_id = _job(pc)
+    pid = pc.post(f"/jobs/{job_id}/proposals").json()["id"]
+    resp = pc.patch(f"/jobs/{job_id}/proposals/{pid}", json={"body": "Edited text"})
+    assert resp.status_code == 200
+    assert resp.json()["body"] == "Edited text"
+    assert pc.get(f"/jobs/{job_id}/proposals").json()[0]["body"] == "Edited text"
+
+
+def test_edit_proposal_errors(pc):
+    job_id = _job(pc)
+    pid = pc.post(f"/jobs/{job_id}/proposals").json()["id"]
+    assert pc.patch(f"/jobs/{job_id}/proposals/999", json={"body": "x"}).status_code == 404
+    assert pc.patch(f"/jobs/999/proposals/{pid}", json={"body": "x"}).status_code == 404
+    assert pc.patch(f"/jobs/{job_id}/proposals/{pid}", json={"body": "  "}).status_code == 422
