@@ -7,6 +7,7 @@ from app.profile.store import ProfileStore
 from app.proposals.projects import build_query, pick_projects
 from app.proposals.refine import MAX_LOOPS, PASS_SCORE, refine
 from app.proposals.schema import ProposalOptions
+from app.proposals.status import ProposalStatus, can_transition
 from app.proposals.writer import write_proposal
 
 
@@ -76,6 +77,20 @@ def get_proposal(session: Session, job_id: int, proposal_id: int) -> Proposal | 
 def update_body(session: Session, proposal: Proposal, body: str) -> Proposal:
     """Save a hand edit. The generated parts stay as written; only the final text changes."""
     proposal.body = body
+    session.add(proposal)
+    session.commit()
+    session.refresh(proposal)
+    return proposal
+
+
+class InvalidTransition(ValueError):
+    """The requested status change is not allowed from the current status."""
+
+
+def change_status(session: Session, proposal: Proposal, target: ProposalStatus) -> Proposal:
+    if not can_transition(proposal.status, target):
+        raise InvalidTransition(f"cannot move a {proposal.status} proposal to {target.value}")
+    proposal.status = target.value
     session.add(proposal)
     session.commit()
     session.refresh(proposal)
