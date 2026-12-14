@@ -10,8 +10,8 @@ from app.llm import LLMClient, LLMError, get_llm_client
 from app.models import Job
 from app.proposals.schema import ProposalOptions
 from app.proposals.writer import ProposalError
-from app.schemas.proposals import ProposalRead
-from app.services.proposals import create_draft, list_proposals
+from app.schemas.proposals import ProposalRead, ProposalUpdate
+from app.services.proposals import create_draft, get_proposal, list_proposals, update_body
 
 router = APIRouter(prefix="/jobs/{job_id}/proposals", tags=["proposals"])
 
@@ -76,3 +76,19 @@ def get_proposals(job_id: int, session: SessionDep) -> list[ProposalRead]:
     """Drafts for a job, newest first."""
     _job_or_404(session, job_id)
     return [ProposalRead.model_validate(p) for p in list_proposals(session, job_id)]
+
+
+@router.patch(
+    "/{proposal_id}",
+    response_model=ProposalRead,
+    responses={404: {"description": "No such job or proposal"}},
+)
+def edit_proposal(
+    job_id: int, proposal_id: int, update: ProposalUpdate, session: SessionDep
+) -> ProposalRead:
+    """Save a hand-edited proposal text."""
+    _job_or_404(session, job_id)
+    proposal = get_proposal(session, job_id, proposal_id)
+    if proposal is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "proposal not found")
+    return ProposalRead.model_validate(update_body(session, proposal, update.body))
