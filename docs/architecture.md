@@ -111,3 +111,7 @@ After writing, `refine.py` runs a critique/revise loop (disable per request with
    issues. At most 2 revisions (`MAX_REVISIONS`, capped in code). A revision that does not score
    higher than the current draft is dropped and ends the loop; a reviser failure keeps the draft.
 4. The saved proposal carries `critique`, `first_score` and `revisions`.
+
+### Approval queue
+
+Proposals move through draft -> approved -> sent -> replied -> hired, and any open one can end as lost (pp/proposals/status.py). sent is only reachable from pproved, so nothing is marked sent without a human approving it. POST /jobs/{id}/proposals/{pid}/status enforces this (409 otherwise) and GET /proposals?status= lists the queue across jobs.
