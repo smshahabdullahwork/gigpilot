@@ -1,4 +1,4 @@
-import type { Job, JobPage, JobSort, Proposal } from "./types";
+import type { Job, JobPage, JobSort, Proposal, ProposalStatus } from "./types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -85,6 +85,30 @@ export function saveProposalBody(
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ body }),
+    },
+    fetchImpl,
+  );
+}
+export function fetchQueue(
+  status?: ProposalStatus,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Proposal[]> {
+  const qs = status ? `?status=${status}` : "";
+  return request<Proposal[]>(`/proposals${qs}`, {}, fetchImpl);
+}
+
+export function setProposalStatus(
+  jobId: number,
+  proposalId: number,
+  status: ProposalStatus,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Proposal> {
+  return request<Proposal>(
+    `/jobs/${jobId}/proposals/${proposalId}/status`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
     },
     fetchImpl,
   );
