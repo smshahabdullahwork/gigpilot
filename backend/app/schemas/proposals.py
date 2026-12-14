@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.proposals.schema import ProposalDraft
 
@@ -35,3 +35,15 @@ class ProposalRead(BaseModel):
     first_score: float | None = None
     revisions: int = 0
     created_at: datetime
+
+
+class ProposalUpdate(BaseModel):
+    body: str = Field(min_length=1, max_length=10_000)
+
+    @field_validator("body")
+    @classmethod
+    def not_blank(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("body must not be blank")
+        return v

@@ -24,3 +24,11 @@ def test_job_create_rejects_huge_text():
 def test_job_create_rejects_unknown_platform():
     with pytest.raises(ValidationError):
         JobCreate(raw_text="Need a FastAPI developer for an API", platform="myspace")
+
+
+def test_proposal_update_strips_and_rejects_blank():
+    from app.schemas.proposals import ProposalUpdate
+
+    assert ProposalUpdate(body="  hi  ").body == "hi"
+    with pytest.raises(ValueError):
+        ProposalUpdate(body="   ")
