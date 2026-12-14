@@ -26,6 +26,34 @@ export interface RedFlagReport {
   max_severity: Severity | null;
 }
 
+export interface Budget {
+  type: "fixed" | "hourly";
+  min: number | null;
+  max: number | null;
+  currency: string;
+}
+
+export interface ClientStats {
+  payment_verified: boolean | null;
+  rating: number | null;
+  reviews: number | null;
+  total_spent: number | null;
+  hires: number | null;
+  country: string | null;
+}
+
+export interface ParsedJob {
+  title: string | null;
+  budget: Budget | null;
+  skills: string[];
+  duration: string | null;
+  level: "entry" | "intermediate" | "expert" | null;
+  client: ClientStats;
+  proposals: string | null;
+  connects: number | null;
+  remote: boolean | null;
+}
+
 export interface Job {
   id: number;
   title: string | null;
@@ -35,6 +63,7 @@ export interface Job {
   seen_count: number;
   created_at: string;
   last_seen_at: string;
+  parsed?: ParsedJob | null;
   analysis: JobAnalysis | null;
   red_flags: RedFlagReport | null;
 }
@@ -47,3 +76,34 @@ export interface JobPage {
 }
 
 export type JobSort = "newest" | "last_seen";
+
+export interface ProposalParts {
+  hook: string;
+  proof: string;
+  plan: string;
+  question: string;
+}
+
+export interface Critique {
+  specificity: number;
+  relevance: number;
+  cliches: number;
+  length: number;
+  overall: number;
+  issues: string[];
+}
+
+export interface Proposal {
+  id: number;
+  job_id: number;
+  body: string;
+  status: string;
+  parts: ProposalParts | null;
+  tone: string | null;
+  length: string | null;
+  projects_used: { item_id: number; title: string; kind: string }[] | null;
+  critique: Critique | null;
+  first_score: number | null;
+  revisions: number;
+  created_at: string;
+}
