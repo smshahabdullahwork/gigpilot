@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, buildJobsUrl, fetchJob, fetchJobs, fetchProposals } from "./api";
+import { ApiError, buildJobsUrl, createProposal, fetchJob, fetchJobs, fetchProposals, saveProposalBody } from "./api";
 
 describe("buildJobsUrl", () => {
   it("returns the bare path without a query", () => {
@@ -45,5 +45,25 @@ describe("fetchProposals", () => {
     const fake = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ id: 1 }] });
     await expect(fetchProposals(4, fake as unknown as typeof fetch)).resolves.toEqual([{ id: 1 }]);
     expect(fake.mock.calls[0][0]).toBe("http://localhost:8000/jobs/4/proposals");
+  });
+});
+
+describe("proposal mutations", () => {
+  it("posts options to create a proposal", async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ id: 2 }) });
+    await createProposal(4, { tone: "friendly" }, fake as unknown as typeof fetch);
+    const [url, init] = fake.mock.calls[0];
+    expect(url).toBe("http://localhost:8000/jobs/4/proposals");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body)).toEqual({ tone: "friendly" });
+  });
+
+  it("patches the body when saving an edit", async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ id: 2 }) });
+    await saveProposalBody(4, 2, "new text", fake as unknown as typeof fetch);
+    const [url, init] = fake.mock.calls[0];
+    expect(url).toBe("http://localhost:8000/jobs/4/proposals/2");
+    expect(init.method).toBe("PATCH");
+    expect(JSON.parse(init.body)).toEqual({ body: "new text" });
   });
 });
