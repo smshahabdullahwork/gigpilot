@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterByMinScore, filterByRedFlags, scoreTone } from "./score";
+import { breakdownRows, filterByMinScore, filterByRedFlags, scoreTone } from "./score";
 import type { Job, Severity } from "./types";
 
 function job(id: number, overall: number | null, sev: Severity | null = null): Job {
@@ -53,5 +53,31 @@ describe("filterByRedFlags", () => {
 
   it("is a no-op when nothing is chosen", () => {
     expect(filterByRedFlags(jobs, null)).toHaveLength(3);
+  });
+});
+
+describe("breakdownRows", () => {
+  const analysis = {
+    skill_fit: { score: 9, reason: "matches" },
+    budget: { score: 5, reason: "ok" },
+    client_quality: { score: 3, reason: "new" },
+    competition: { score: 7, reason: "few" },
+    overall: 6.5,
+  };
+
+  it("returns one row per criterion in a fixed order with tones", () => {
+    const rows = breakdownRows(analysis);
+    expect(rows.map((r) => r.label)).toEqual([
+      "Skill fit",
+      "Budget",
+      "Client quality",
+      "Competition",
+    ]);
+    expect(rows.map((r) => r.tone)).toEqual(["great", "meh", "poor", "good"]);
+    expect(rows[0].reason).toBe("matches");
+  });
+
+  it("is empty without an analysis", () => {
+    expect(breakdownRows(null)).toEqual([]);
   });
 });
