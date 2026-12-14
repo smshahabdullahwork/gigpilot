@@ -32,6 +32,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs.router)
     app.include_router(profile.router)
     app.include_router(proposals.router)
+    app.include_router(proposals.queue_router)
     return app
 
 
