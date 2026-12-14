@@ -38,3 +38,9 @@ POST {{base}}/jobs/1/analyze
 
 ### Explain a job in simple Urdu
 POST http://localhost:8000/jobs/1/explain
+
+### Edit a proposal
+PATCH http://localhost:8000/jobs/1/proposals/1
+Content-Type: application/json
+
+{"body": "Edited text"}
