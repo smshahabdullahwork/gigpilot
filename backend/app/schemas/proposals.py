@@ -1,8 +1,9 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from app.proposals.schema import ProposalDraft
+from app.proposals.status import ProposalStatus, next_statuses
 
 
 class ProjectUsed(BaseModel):
@@ -36,6 +37,12 @@ class ProposalRead(BaseModel):
     revisions: int = 0
     created_at: datetime
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def next_statuses(self) -> list[ProposalStatus]:
+        """Where the proposal can go from its current status."""
+        return next_statuses(self.status)
+
 
 class ProposalUpdate(BaseModel):
     body: str = Field(min_length=1, max_length=10_000)
@@ -47,3 +54,7 @@ class ProposalUpdate(BaseModel):
         if not v:
             raise ValueError("body must not be blank")
         return v
+
+
+class StatusChange(BaseModel):
+    status: ProposalStatus
