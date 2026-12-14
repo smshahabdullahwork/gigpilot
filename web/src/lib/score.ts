@@ -1,4 +1,4 @@
-import type { Job, Severity } from "./types";
+import type { Job, JobAnalysis, Severity } from "./types";
 
 export type ScoreTone = "great" | "good" | "meh" | "poor" | "unscored";
 
@@ -25,4 +25,22 @@ export function filterByRedFlags(jobs: Job[], hideSeverity: Severity | null): Jo
     const sev = j.red_flags?.max_severity;
     return !sev || sev !== hideSeverity;
   });
+}
+
+export const CRITERIA = [
+  { key: "skill_fit", label: "Skill fit" },
+  { key: "budget", label: "Budget" },
+  { key: "client_quality", label: "Client quality" },
+  { key: "competition", label: "Competition" },
+] as const;
+
+export function breakdownRows(analysis: JobAnalysis | null | undefined) {
+  if (!analysis) return [];
+  return CRITERIA.map(({ key, label }) => ({
+    key,
+    label,
+    score: analysis[key].score,
+    reason: analysis[key].reason,
+    tone: scoreTone(analysis[key].score),
+  }));
 }
