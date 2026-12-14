@@ -14,6 +14,7 @@ const draft = (id: number, body: string): Proposal => ({
   job_id: 1,
   body,
   status: "draft",
+  next_statuses: ["approved", "lost"],
   parts: null,
   tone: null,
   length: null,

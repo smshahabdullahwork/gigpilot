@@ -93,11 +93,14 @@ export interface Critique {
   issues: string[];
 }
 
+export type ProposalStatus = "draft" | "approved" | "sent" | "replied" | "hired" | "lost";
+
 export interface Proposal {
   id: number;
   job_id: number;
   body: string;
-  status: string;
+  status: ProposalStatus;
+  next_statuses: ProposalStatus[];
   parts: ProposalParts | null;
   tone: string | null;
   length: string | null;
