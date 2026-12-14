@@ -95,3 +95,13 @@ def change_status(session: Session, proposal: Proposal, target: ProposalStatus) 
     session.commit()
     session.refresh(proposal)
     return proposal
+
+
+def list_by_status(
+    session: Session, status: ProposalStatus | None = None, limit: int = 100
+) -> list[Proposal]:
+    """Proposals across all jobs, newest first, optionally only one status (the queue)."""
+    stmt = select(Proposal).order_by(Proposal.id.desc()).limit(limit)  # type: ignore[attr-defined]
+    if status is not None:
+        stmt = stmt.where(Proposal.status == status.value)
+    return list(session.exec(stmt).all())
