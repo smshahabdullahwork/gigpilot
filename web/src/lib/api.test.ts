@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, buildJobsUrl, createProposal, fetchJob, fetchJobs, fetchProposals, saveProposalBody } from "./api";
+import {
+  ApiError,
+  buildJobsUrl, createProposal,
+  fetchJob,
+  fetchJobs,
+  fetchProposals,
+  fetchQueue,
+  saveProposalBody,
+  setProposalStatus, } from "./api";
 
 describe("buildJobsUrl", () => {
   it("returns the bare path without a query", () => {
@@ -65,5 +73,29 @@ describe("proposal mutations", () => {
     expect(url).toBe("http://localhost:8000/jobs/4/proposals/2");
     expect(init.method).toBe("PATCH");
     expect(JSON.parse(init.body)).toEqual({ body: "new text" });
+  });
+});
+describe("approval queue calls", () => {
+  it("fetches the queue with and without a status filter", async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
+    await fetchQueue(undefined, fake as unknown as typeof fetch);
+    await fetchQueue("approved", fake as unknown as typeof fetch);
+    expect(fake.mock.calls[0][0]).toBe("http://localhost:8000/proposals");
+    expect(fake.mock.calls[1][0]).toBe("http://localhost:8000/proposals?status=approved");
+  });
+
+  it("posts the new status", async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ id: 2 }) });
+    await setProposalStatus(4, 2, "sent", fake as unknown as typeof fetch);
+    const [url, init] = fake.mock.calls[0];
+    expect(url).toBe("http://localhost:8000/jobs/4/proposals/2/status");
+    expect(JSON.parse(init.body)).toEqual({ status: "sent" });
+  });
+
+  it("throws on a 409 conflict", async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: false, status: 409 });
+    await expect(
+      setProposalStatus(4, 2, "sent", fake as unknown as typeof fetch),
+    ).rejects.toMatchObject({ status: 409 });
   });
 });
