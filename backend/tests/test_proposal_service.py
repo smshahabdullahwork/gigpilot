@@ -16,6 +16,7 @@ from app.services.proposals import (
     change_status,
     create_draft,
     get_proposal,
+    list_by_status,
     list_proposals,
     update_body,
 )
@@ -126,3 +127,13 @@ def test_change_status_rejects_skipping_approval(db, store, job):
     with pytest.raises(InvalidTransition):
         change_status(db, proposal, ProposalStatus.SENT)
     assert proposal.status == "draft"
+
+
+def test_list_by_status_filters_across_jobs(db, store, job):
+    first = create_draft(db, store, job, ProposalOptions(), _llm())
+    second = create_draft(db, store, job, ProposalOptions(), _llm())
+    change_status(db, first, ProposalStatus.APPROVED)
+    assert [p.id for p in list_by_status(db)] == [second.id, first.id]
+    assert [p.id for p in list_by_status(db, ProposalStatus.APPROVED)] == [first.id]
+    assert list_by_status(db, ProposalStatus.SENT) == []
+    assert len(list_by_status(db, limit=1)) == 1
