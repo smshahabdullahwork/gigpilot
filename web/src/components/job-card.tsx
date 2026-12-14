@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { RedFlagBadge } from "@/components/red-flag-badge";
 import { ScoreBadge } from "@/components/score-badge";
@@ -9,7 +10,11 @@ export function JobCard({ job }: { job: Job }) {
   return (
     <li className="rounded-lg border border-slate-200 p-4">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="font-medium">{job.title ?? "Untitled job"}</h2>
+        <h2 className="font-medium">
+          <Link href={`/jobs/${job.id}`} className="hover:underline">
+            {job.title ?? "Untitled job"}
+          </Link>
+        </h2>
         <ScoreBadge score={jobScore(job)} />
       </div>
       <p className="mt-1 text-sm text-slate-600">{excerpt}</p>
