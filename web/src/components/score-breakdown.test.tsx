@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { ScoreBreakdown } from "./score-breakdown";
 
 const analysis = {
@@ -11,6 +11,8 @@ const analysis = {
 };
 
 describe("ScoreBreakdown", () => {
+  afterEach(cleanup);
+
   it("renders a bar and reason per criterion", () => {
     render(<ScoreBreakdown analysis={analysis} />);
     expect(screen.getAllByRole("meter")).toHaveLength(4);
