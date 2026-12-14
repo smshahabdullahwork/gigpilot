@@ -10,7 +10,15 @@ from app.models import Job
 from app.profile.embeddings import HashEmbedder
 from app.profile.store import ProfileStore
 from app.proposals.schema import Length, ProposalOptions, Tone
-from app.services.proposals import create_draft, get_proposal, list_proposals, update_body
+from app.proposals.status import ProposalStatus
+from app.services.proposals import (
+    InvalidTransition,
+    change_status,
+    create_draft,
+    get_proposal,
+    list_proposals,
+    update_body,
+)
 
 REPLY = json.dumps({"hook": "H", "proof": "P", "plan": "L", "question": "Q?"})
 
@@ -105,3 +113,16 @@ def test_get_proposal_checks_job(db, store, job):
     assert get_proposal(db, job.id, proposal.id).id == proposal.id
     assert get_proposal(db, job.id + 1, proposal.id) is None
     assert get_proposal(db, job.id, 9999) is None
+
+
+def test_change_status_follows_the_pipeline(db, store, job):
+    proposal = create_draft(db, store, job, ProposalOptions(), _llm())
+    assert change_status(db, proposal, ProposalStatus.APPROVED).status == "approved"
+    assert change_status(db, proposal, ProposalStatus.SENT).status == "sent"
+
+
+def test_change_status_rejects_skipping_approval(db, store, job):
+    proposal = create_draft(db, store, job, ProposalOptions(), _llm())
+    with pytest.raises(InvalidTransition):
+        change_status(db, proposal, ProposalStatus.SENT)
+    assert proposal.status == "draft"
