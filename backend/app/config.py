@@ -39,6 +39,14 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-004"
     chroma_path: str = "./chroma"
 
+    # Gmail job-alert polling. Needs OAuth credentials, so it is off by default.
+    gmail_enabled: bool = False
+    gmail_client_id: str | None = None
+    gmail_client_secret: str | None = None
+    gmail_refresh_token: str | None = None
+    gmail_query: str = "newer_than:2d (from:upwork.com OR from:linkedin.com OR from:fiverr.com)"
+    gmail_max_messages: int = 25
+
     database_url: str = "sqlite:///./gigpilot.db"
     # Create missing tables at startup. Handy for local SQLite; use Alembic in prod.
     db_auto_create: bool = True
