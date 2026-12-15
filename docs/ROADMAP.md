@@ -17,7 +17,7 @@ Each day is one working session. The daily runner picks the first unchecked day,
 - [x] **Day 13, job detail page:** score breakdown chart, red flags, parsed fields, proposal editor with regenerate. Added `PATCH /jobs/{id}/proposals/{pid}` so edits persist. Chart is CSS bars (no chart library). Nothing deferred.
 - [x] **Day 14, approval queue:** proposal statuses (draft/approved/sent/replied/hired/lost), transitions API + UI, copy-to-clipboard. Also `GET /proposals?status=` and a `/queue` page. Nothing deferred.
 - [x] **Day 15, Chrome extension:** MV3 "Capture job" button for Upwork/LinkedIn/Fiverr pages that posts to the local API. Options page. Plain JS with node:test unit tests and an extension CI job. Deferred: loading it in a real Chrome and per-site selectors (may drift) are untested live.
-- [ ] **Day 16, email alerts parser:** Gmail API OAuth (local), poll job-alert emails, extract, dedupe, ingest. Tests with sample emails.
+- [x] **Day 16, email alerts parser:** Gmail API OAuth (local), poll job-alert emails, extract, dedupe, ingest. Tests with sample emails. Also `POST /alerts/poll` and `POST /alerts/email`. Deferred: the Gmail OAuth consent flow (refresh token supplied via env) and live Gmail calls are untested; tested with a mocked transport and fake source.
 - [ ] **Day 17, analytics:** win rate, reply rate by niche, connects ROI, earnings in PKR. API + dashboard charts.
 - [ ] **Day 18, notifications:** Telegram alerts for jobs scoring 8+ with no high red flags. Toggle in settings. Mocked tests.
 - [ ] **Day 19, cost tracking + caching:** tokens/cost per LLM call, daily cost endpoint, prompt cache, dashboard widget.
