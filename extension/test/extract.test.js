@@ -15,18 +15,18 @@ test("uses platform selectors for title and body", () => {
     h1: "Build a FastAPI backend\nextra",
     '[data-test="Description"]': "We need a FastAPI developer for a month.",
   });
-  const job = extractJob(doc, "upwork");
+  const job = extractJob("upwork", doc);
   assert.equal(job.title, "Build a FastAPI backend");
   assert.equal(job.raw_text, "We need a FastAPI developer for a month.");
 });
 
 test("falls back to the page body when no selector matches", () => {
-  const job = extractJob(fakeDoc({}, "  whole page text here  "), "fiverr");
+  const job = extractJob("fiverr", fakeDoc({}, "  whole page text here  "));
   assert.equal(job.title, null);
   assert.equal(job.raw_text, "whole page text here");
 });
 
 test("caps very long pages", () => {
-  const job = extractJob(fakeDoc({}, "x".repeat(60_000)), "linkedin");
+  const job = extractJob("linkedin", fakeDoc({}, "x".repeat(60_000)));
   assert.equal(job.raw_text.length, 50_000);
 });
