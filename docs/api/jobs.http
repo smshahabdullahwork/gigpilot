@@ -53,3 +53,12 @@ Content-Type: application/json
 
 ### Approval queue
 GET http://localhost:8000/proposals?status=approved
+
+### Ingest a pasted job-alert email
+POST http://localhost:8000/alerts/email
+Content-Type: application/json
+
+{"sender": "Upwork <donotreply@upwork.com>", "text": "Build a FastAPI backend for a booking app\nFixed-price - $800\nView job"}
+
+### Poll Gmail (needs GMAIL_ENABLED=true)
+POST http://localhost:8000/alerts/poll
