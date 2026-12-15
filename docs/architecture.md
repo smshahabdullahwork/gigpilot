@@ -115,3 +115,7 @@ After writing, `refine.py` runs a critique/revise loop (disable per request with
 ### Approval queue
 
 Proposals move through draft -> approved -> sent -> replied -> hired, and any open one can end as lost (pp/proposals/status.py). sent is only reachable from pproved, so nothing is marked sent without a human approving it. POST /jobs/{id}/proposals/{pid}/status enforces this (409 otherwise) and GET /proposals?status= lists the queue across jobs.
+
+### Capture extension
+
+The MV3 extension in `extension/` injects `extractJob` into the active Upwork, LinkedIn or Fiverr tab (activeTab + scripting, run only on a click) and posts `{title, raw_text, url, platform}` to `POST /jobs`. Duplicates are merged by the API, so recapturing a job just bumps `seen_count`.
