@@ -49,7 +49,7 @@ Check it: http://127.0.0.1:8000/health
 ```
 backend/     FastAPI app, tests, config
 web/         Next.js dashboard (placeholder)
-extension/   Chrome MV3 capture extension (placeholder)
+extension/   Chrome MV3 capture extension
 docs/        Architecture notes
 ```
 
