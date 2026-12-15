@@ -16,7 +16,7 @@ Each day is one working session. The daily runner picks the first unchecked day,
 - [x] **Day 12, dashboard skeleton:** Next.js 15 + Tailwind + shadcn/ui in `web/`. Job list with score badges and filters, API client. Job list is server-rendered; search, platform and sort go to the API, min score and hide-high-red-flags filter client-side. shadcn-style components are hand-written (no CLI). Web CI job added. Nothing deferred.
 - [x] **Day 13, job detail page:** score breakdown chart, red flags, parsed fields, proposal editor with regenerate. Added `PATCH /jobs/{id}/proposals/{pid}` so edits persist. Chart is CSS bars (no chart library). Nothing deferred.
 - [x] **Day 14, approval queue:** proposal statuses (draft/approved/sent/replied/hired/lost), transitions API + UI, copy-to-clipboard. Also `GET /proposals?status=` and a `/queue` page. Nothing deferred.
-- [ ] **Day 15, Chrome extension:** MV3 "Capture job" button for Upwork/LinkedIn/Fiverr pages that posts to the local API. Options page.
+- [x] **Day 15, Chrome extension:** MV3 "Capture job" button for Upwork/LinkedIn/Fiverr pages that posts to the local API. Options page. Plain JS with node:test unit tests and an extension CI job. Deferred: loading it in a real Chrome and per-site selectors (may drift) are untested live.
 - [ ] **Day 16, email alerts parser:** Gmail API OAuth (local), poll job-alert emails, extract, dedupe, ingest. Tests with sample emails.
 - [ ] **Day 17, analytics:** win rate, reply rate by niche, connects ROI, earnings in PKR. API + dashboard charts.
 - [ ] **Day 18, notifications:** Telegram alerts for jobs scoring 8+ with no high red flags. Toggle in settings. Mocked tests.
