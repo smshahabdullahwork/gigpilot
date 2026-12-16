@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     gmail_query: str = "newer_than:2d (from:upwork.com OR from:linkedin.com OR from:fiverr.com)"
     gmail_max_messages: int = 25
 
+    # Analytics. Set the rates yourself: they are fixed values, not a live feed.
+    pkr_rates: dict[str, float] = {"PKR": 1.0, "USD": 280.0, "GBP": 370.0, "EUR": 325.0}
+    connect_price_usd: float = 0.15
+
     database_url: str = "sqlite:///./gigpilot.db"
     # Create missing tables at startup. Handy for local SQLite; use Alembic in prod.
     db_auto_create: bool = True
