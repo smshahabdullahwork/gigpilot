@@ -7,6 +7,10 @@
   --border: #e2e8f0;
 }
 
+@theme {
+  --color-chart: #257de0;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
