@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatBudget, formatClient } from "./format";
+import {
+  formatBudget,
+  formatClient,
+  formatMonth,
+  formatPkr,
+  formatPkrShort,
+  formatRate,
+} from "./format";
 
 const empty = {
   payment_verified: null,
@@ -49,5 +56,25 @@ describe("formatClient", () => {
 
   it("flags unverified payment", () => {
     expect(formatClient({ ...empty, payment_verified: false })).toEqual(["Payment not verified"]);
+  });
+});
+
+describe("analytics formatting", () => {
+  it("shows a dash for an unknown rate but 0% for a real zero", () => {
+    expect(formatRate(null)).toBe("–");
+    expect(formatRate(0)).toBe("0%");
+    expect(formatRate(0.3333)).toBe("33%");
+  });
+
+  it("formats rupees in full and in short", () => {
+    expect(formatPkr(1234567.4)).toBe("Rs 1,234,567");
+    expect(formatPkr(null)).toBe("–");
+    expect(formatPkrShort(45000)).toBe("Rs 45K");
+    expect(formatPkrShort(1200000)).toBe("Rs 1.2M");
+  });
+
+  it("names the month in any timezone", () => {
+    expect(formatMonth("2026-01")).toBe("Jan 2026");
+    expect(formatMonth("2026-12")).toBe("Dec 2026");
   });
 });
