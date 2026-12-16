@@ -8,8 +8,10 @@ import {
   fetchJobs,
   fetchProposals,
   fetchQueue,
+  saveOutcome,
   saveProposalBody,
-  setProposalStatus, } from "./api";
+  setProposalStatus,
+} from "./api";
 
 describe("buildJobsUrl", () => {
   it("returns the bare path without a query", () => {
@@ -109,5 +111,17 @@ describe("fetchAnalytics", () => {
     await fetchAnalytics({ days: 30, platform: "upwork" }, fake as unknown as typeof fetch);
     expect(fake.mock.calls[0][0]).toBe("http://localhost:8000/analytics");
     expect(fake.mock.calls[1][0]).toBe("http://localhost:8000/analytics?days=30&platform=upwork");
+  });
+});
+
+describe("saveOutcome", () => {
+  it("puts the outcome on the proposal", async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ id: 2 }) });
+    const outcome = { earned_amount: 500, earned_currency: "USD" };
+    await saveOutcome(4, 2, outcome, fake as unknown as typeof fetch);
+    const [url, init] = fake.mock.calls[0];
+    expect(url).toBe("http://localhost:8000/jobs/4/proposals/2/outcome");
+    expect(init.method).toBe("PUT");
+    expect(JSON.parse(init.body)).toEqual(outcome);
   });
 });
