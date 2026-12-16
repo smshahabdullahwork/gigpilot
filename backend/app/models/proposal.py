@@ -28,3 +28,7 @@ class Proposal(SQLModel, table=True):
     sent_at: datetime | None = Field(default=None, index=True)
     replied_at: datetime | None = None
     closed_at: datetime | None = None
+    # What the bid cost and what it brought in, in the currency the client paid.
+    connects_spent: int | None = None
+    earned_amount: float | None = None
+    earned_currency: str | None = None
