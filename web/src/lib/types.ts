@@ -109,4 +109,10 @@ export interface Proposal {
   first_score: number | null;
   revisions: number;
   created_at: string;
+  sent_at: string | null;
+  replied_at: string | null;
+  closed_at: string | null;
+  connects_spent: number | null;
+  earned_amount: number | null;
+  earned_currency: string | null;
 }

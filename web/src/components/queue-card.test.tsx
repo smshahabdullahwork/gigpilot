@@ -19,6 +19,12 @@ const draft: Proposal = {
   critique: null,
   first_score: null,
   revisions: 0,
+  sent_at: null,
+  replied_at: null,
+  closed_at: null,
+  connects_spent: null,
+  earned_amount: null,
+  earned_currency: null,
   created_at: "2026-01-01T00:00:00Z",
 };
 
