@@ -1,4 +1,4 @@
-import type { Job, JobPage, JobSort, Proposal, ProposalStatus } from "./types";
+import type { AnalyticsReport, Job, JobPage, JobSort, Proposal, ProposalStatus } from "./types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -112,4 +112,20 @@ export function setProposalStatus(
     },
     fetchImpl,
   );
+}
+
+export interface AnalyticsQuery {
+  days?: number;
+  platform?: string;
+}
+
+export function fetchAnalytics(
+  query: AnalyticsQuery = {},
+  fetchImpl: typeof fetch = fetch,
+): Promise<AnalyticsReport> {
+  const params = new URLSearchParams();
+  if (query.days) params.set("days", String(query.days));
+  if (query.platform) params.set("platform", query.platform);
+  const qs = params.toString();
+  return request<AnalyticsReport>(`/analytics${qs ? `?${qs}` : ""}`, {}, fetchImpl);
 }

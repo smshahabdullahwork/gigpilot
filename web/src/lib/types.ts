@@ -116,3 +116,45 @@ export interface Proposal {
   earned_amount: number | null;
   earned_currency: string | null;
 }
+
+export interface Outcomes {
+  sent: number;
+  replied: number;
+  hired: number;
+  lost: number;
+  waiting: number;
+  reply_rate: number | null;
+  win_rate: number | null;
+}
+
+export interface NicheOutcomes extends Outcomes {
+  niche: string;
+}
+
+export interface ConnectsRoi {
+  proposals: number;
+  connects: number;
+  cost_pkr: number | null;
+  earned_pkr: number;
+  earned_per_connect_pkr: number | null;
+  roi: number | null;
+  missing_connects: number;
+}
+
+export interface MonthEarnings {
+  month: string;
+  pkr: number;
+}
+
+export interface Earnings {
+  total_pkr: number;
+  by_month: MonthEarnings[];
+  unconverted: string[];
+}
+
+export interface AnalyticsReport {
+  outcomes: Outcomes;
+  niches: NicheOutcomes[];
+  connects: ConnectsRoi;
+  earnings: Earnings;
+}
