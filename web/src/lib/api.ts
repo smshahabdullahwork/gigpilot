@@ -129,3 +129,26 @@ export function fetchAnalytics(
   const qs = params.toString();
   return request<AnalyticsReport>(`/analytics${qs ? `?${qs}` : ""}`, {}, fetchImpl);
 }
+
+export interface OutcomeInput {
+  connects_spent?: number;
+  earned_amount?: number;
+  earned_currency?: string;
+}
+
+export function saveOutcome(
+  jobId: number,
+  proposalId: number,
+  outcome: OutcomeInput,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Proposal> {
+  return request<Proposal>(
+    `/jobs/${jobId}/proposals/${proposalId}/outcome`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(outcome),
+    },
+    fetchImpl,
+  );
+}
