@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from app.analytics.metrics import by_niche, earnings, outcomes
+from app.analytics.metrics import by_niche, connects_roi, earnings, outcomes
 from app.analytics.records import SentProposal
 
 RATES = {"PKR": 1.0, "USD": 280.0, "GBP": 370.0}
@@ -65,3 +65,25 @@ def test_earnings_without_a_rate_are_reported_not_hidden():
 def test_no_earnings_is_an_empty_chart():
     result = earnings([rec("hired"), rec("sent")], RATES)
     assert result.total_pkr == 0 and result.by_month == []
+
+
+def test_roi_compares_earnings_with_the_cost_of_connects():
+    won = rec("hired", connects=10, earned=30, currency="USD")
+    result = connects_roi([won, rec("lost", connects=10)], RATES, 0.15)
+    assert (result.connects, result.cost_pkr, result.earned_pkr) == (20, 840, 8400)
+    assert result.roi == 9
+    assert result.earned_per_connect_pkr == 420
+
+
+def test_roi_ignores_earnings_that_cost_no_connects():
+    fiverr = rec("hired", earned=1000, currency="USD")
+    result = connects_roi([fiverr, rec("lost", connects=10)], RATES, 0.15)
+    assert result.earned_pkr == 0 and result.roi == -1
+    assert result.missing_connects == 1
+
+
+def test_roi_is_unknown_without_connects_or_a_usd_rate():
+    empty = connects_roi([], RATES, 0.15)
+    assert empty.roi is None and empty.earned_per_connect_pkr is None
+    no_rate = connects_roi([rec(connects=5)], {"PKR": 1.0}, 0.15)
+    assert no_rate.cost_pkr is None and no_rate.roi is None
