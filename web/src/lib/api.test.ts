@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   ApiError,
-  buildJobsUrl, createProposal,
+  buildJobsUrl,
+  createProposal,
+  fetchAnalytics,
   fetchJob,
   fetchJobs,
   fetchProposals,
@@ -97,5 +99,15 @@ describe("approval queue calls", () => {
     await expect(
       setProposalStatus(4, 2, "sent", fake as unknown as typeof fetch),
     ).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe("fetchAnalytics", () => {
+  it("sends only the filters that are set", async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    await fetchAnalytics({ platform: "" }, fake as unknown as typeof fetch);
+    await fetchAnalytics({ days: 30, platform: "upwork" }, fake as unknown as typeof fetch);
+    expect(fake.mock.calls[0][0]).toBe("http://localhost:8000/analytics");
+    expect(fake.mock.calls[1][0]).toBe("http://localhost:8000/analytics?days=30&platform=upwork");
   });
 });
