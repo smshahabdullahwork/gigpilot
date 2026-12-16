@@ -1,0 +1,13 @@
+from pydantic import BaseModel, Field
+
+
+class Outcomes(BaseModel):
+    """Counts over sent proposals. Rates are None, not 0, when nothing was sent."""
+
+    sent: int
+    replied: int
+    hired: int
+    lost: int
+    waiting: int = Field(description="Sent, no reply and not closed yet")
+    reply_rate: float | None = Field(description="replied / sent, 0 to 1")
+    win_rate: float | None = Field(description="hired / sent, 0 to 1")
