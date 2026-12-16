@@ -36,6 +36,12 @@ class ProposalRead(BaseModel):
     first_score: float | None = None
     revisions: int = 0
     created_at: datetime
+    sent_at: datetime | None = None
+    replied_at: datetime | None = None
+    closed_at: datetime | None = None
+    connects_spent: int | None = None
+    earned_amount: float | None = None
+    earned_currency: str | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property
