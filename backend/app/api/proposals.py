@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlmodel import Session
 
+from app.analytics.money import UnknownCurrency, to_pkr
 from app.api.profile import StoreDep
 from app.config import get_settings
 from app.db import get_session
@@ -11,14 +12,16 @@ from app.models import Job
 from app.proposals.schema import ProposalOptions
 from app.proposals.status import ProposalStatus
 from app.proposals.writer import ProposalError
-from app.schemas.proposals import ProposalRead, ProposalUpdate, StatusChange
+from app.schemas.proposals import OutcomeUpdate, ProposalRead, ProposalUpdate, StatusChange
 from app.services.proposals import (
     InvalidTransition,
+    OutcomeNotAllowed,
     change_status,
     create_draft,
     get_proposal,
     list_by_status,
     list_proposals,
+    record_outcome,
     update_body,
 )
 
@@ -122,6 +125,35 @@ def set_status(
     try:
         proposal = change_status(session, proposal, change.status)
     except InvalidTransition as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    return ProposalRead.model_validate(proposal)
+
+
+@router.put(
+    "/{proposal_id}/outcome",
+    response_model=ProposalRead,
+    responses={
+        404: {"description": "No such job or proposal"},
+        409: {"description": "The proposal is not sent or hired yet"},
+        422: {"description": "Bad value, or a currency with no PKR rate"},
+    },
+)
+def set_outcome(
+    job_id: int, proposal_id: int, outcome: OutcomeUpdate, session: SessionDep
+) -> ProposalRead:
+    """Record connects spent (once sent) and money earned (once hired) for analytics."""
+    _job_or_404(session, job_id)
+    proposal = get_proposal(session, job_id, proposal_id)
+    if proposal is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "proposal not found")
+    if outcome.earned_amount is not None:
+        try:
+            to_pkr(outcome.earned_amount, outcome.earned_currency, get_settings().pkr_rates)
+        except UnknownCurrency as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    try:
+        proposal = record_outcome(session, proposal, **outcome.model_dump())
+    except OutcomeNotAllowed as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     return ProposalRead.model_validate(proposal)
 

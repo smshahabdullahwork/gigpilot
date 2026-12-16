@@ -64,3 +64,16 @@ class ProposalUpdate(BaseModel):
 
 class StatusChange(BaseModel):
     status: ProposalStatus
+
+
+class OutcomeUpdate(BaseModel):
+    """What a bid cost and earned. Leave a field out to keep its current value."""
+
+    connects_spent: int | None = Field(default=None, ge=0, le=1000)
+    earned_amount: float | None = Field(default=None, ge=0, le=10_000_000, allow_inf_nan=False)
+    earned_currency: str = Field(default="USD", min_length=3, max_length=3)
+
+    @field_validator("earned_currency")
+    @classmethod
+    def upper(cls, v: str) -> str:
+        return v.upper()
