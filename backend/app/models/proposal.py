@@ -23,3 +23,8 @@ class Proposal(SQLModel, table=True):
     critique: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
     first_score: float | None = None
     revisions: int = 0
+    # When the proposal went out, got an answer and was won or lost. The status alone forgets
+    # this: a lost proposal may or may not have had a reply first.
+    sent_at: datetime | None = Field(default=None, index=True)
+    replied_at: datetime | None = None
+    closed_at: datetime | None = None
