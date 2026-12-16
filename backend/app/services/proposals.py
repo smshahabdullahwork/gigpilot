@@ -97,12 +97,20 @@ _STATUS_TIMES = {
 }
 
 
+def _listed_connects(session: Session, job_id: int) -> int | None:
+    """Connects the posting asked for, when the parser found them."""
+    job = session.get(Job, job_id)
+    return job.parsed.get("connects") if job and job.parsed else None
+
+
 def change_status(session: Session, proposal: Proposal, target: ProposalStatus) -> Proposal:
     if not can_transition(proposal.status, target):
         raise InvalidTransition(f"cannot move a {proposal.status} proposal to {target.value}")
     proposal.status = target.value
     if field := _STATUS_TIMES.get(target):
         setattr(proposal, field, utcnow())
+    if target is ProposalStatus.SENT and proposal.connects_spent is None:
+        proposal.connects_spent = _listed_connects(session, proposal.job_id)
     session.add(proposal)
     session.commit()
     session.refresh(proposal)
