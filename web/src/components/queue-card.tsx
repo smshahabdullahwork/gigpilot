@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CopyButton } from "@/components/copy-button";
+import { OutcomeForm } from "@/components/outcome-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { setProposalStatus } from "@/lib/api";
@@ -49,6 +50,9 @@ export function QueueCard({ initial, jobTitle }: { initial: Proposal; jobTitle?:
           </Button>
         ))}
       </div>
+      {proposal.sent_at && (
+        <OutcomeForm key={`${proposal.id}-${proposal.status}`} proposal={proposal} />
+      )}
       {error && <p className="text-sm text-red-700">{error}</p>}
     </li>
   );
