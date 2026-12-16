@@ -114,7 +114,7 @@ After writing, `refine.py` runs a critique/revise loop (disable per request with
 
 ### Approval queue
 
-Proposals move through draft -> approved -> sent -> replied -> hired, and any open one can end as lost (pp/proposals/status.py). sent is only reachable from pproved, so nothing is marked sent without a human approving it. POST /jobs/{id}/proposals/{pid}/status enforces this (409 otherwise) and GET /proposals?status= lists the queue across jobs.
+Proposals move through draft -> approved -> sent -> replied -> hired, and any open one can end as lost (app/proposals/status.py). sent is only reachable from approved, so nothing is marked sent without a human approving it. POST /jobs/{id}/proposals/{pid}/status enforces this (409 otherwise) and GET /proposals?status= lists the queue across jobs.
 
 ### Capture extension
 
@@ -122,7 +122,7 @@ The MV3 extension in `extension/` injects `extractJob` into the active Upwork, L
 
 ### Email alerts
 
-pp/alerts/ turns job-alert emails into jobs. A source (GmailSource, or FakeAlertSource in tests) yields AlertEmails; message.py decodes Gmail API payloads and html.py flattens HTML. parser.py splits a digest on its "View job" lines into one JobCreate per block, drops unsubscribe boilerplate, picks the platform from the sender and pairs job links only when counts match. poll.py feeds each job through ingest_job, so the content-hash and link dedupe apply and repeats only bump seen_count.
+app/alerts/ turns job-alert emails into jobs. A source (GmailSource, or FakeAlertSource in tests) yields AlertEmails; message.py decodes Gmail API payloads and html.py flattens HTML. parser.py splits a digest on its "View job" lines into one JobCreate per block, drops unsubscribe boilerplate, picks the platform from the sender and pairs job links only when counts match. poll.py feeds each job through ingest_job, so the content-hash and link dedupe apply and repeats only bump seen_count.
 
 POST /alerts/poll polls Gmail (503 unless GMAIL_ENABLED and the OAuth credentials are set). POST /alerts/email ingests an email you paste in, with no Gmail needed. Gmail access uses a refresh token with the read-only scope; the one-time consent flow is done outside the app.
 
