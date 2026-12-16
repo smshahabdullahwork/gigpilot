@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from app.analytics.metrics import outcomes
+from app.analytics.metrics import by_niche, outcomes
 from app.analytics.records import SentProposal
 
 RATES = {"PKR": 1.0, "USD": 280.0, "GBP": 370.0}
@@ -28,3 +28,12 @@ def test_no_proposals_means_no_rate():
     result = outcomes([])
     assert result.sent == 0
     assert result.reply_rate is None and result.win_rate is None
+
+
+def test_niches_are_listed_busiest_first():
+    rows = by_niche(
+        [rec("hired", "Mobile"), rec("sent"), rec("replied"), rec("sent", "Data")],
+    )
+    assert [(r.niche, r.sent) for r in rows] == [("Backend", 2), ("Data", 1), ("Mobile", 1)]
+    assert rows[0].reply_rate == 0.5
+    assert rows[2].win_rate == 1
