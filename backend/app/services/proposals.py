@@ -2,6 +2,7 @@ from sqlmodel import Session, select
 
 from app.llm import LLMClient
 from app.models import Job, Proposal
+from app.models._base import utcnow
 from app.parsing.schema import ParsedJob
 from app.profile.store import ProfileStore
 from app.proposals.projects import build_query, pick_projects
@@ -87,10 +88,21 @@ class InvalidTransition(ValueError):
     """The requested status change is not allowed from the current status."""
 
 
+# Which timestamp each status fills in.
+_STATUS_TIMES = {
+    ProposalStatus.SENT: "sent_at",
+    ProposalStatus.REPLIED: "replied_at",
+    ProposalStatus.HIRED: "closed_at",
+    ProposalStatus.LOST: "closed_at",
+}
+
+
 def change_status(session: Session, proposal: Proposal, target: ProposalStatus) -> Proposal:
     if not can_transition(proposal.status, target):
         raise InvalidTransition(f"cannot move a {proposal.status} proposal to {target.value}")
     proposal.status = target.value
+    if field := _STATUS_TIMES.get(target):
+        setattr(proposal, field, utcnow())
     session.add(proposal)
     session.commit()
     session.refresh(proposal)
