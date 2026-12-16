@@ -84,6 +84,34 @@ def update_body(session: Session, proposal: Proposal, body: str) -> Proposal:
     return proposal
 
 
+class OutcomeNotAllowed(ValueError):
+    """The proposal is not far enough along to record this outcome."""
+
+
+def record_outcome(
+    session: Session,
+    proposal: Proposal,
+    *,
+    connects_spent: int | None = None,
+    earned_amount: float | None = None,
+    earned_currency: str = "USD",
+) -> Proposal:
+    """Save what the bid cost and what it earned. Values left as None are not touched."""
+    if connects_spent is not None:
+        if proposal.sent_at is None:
+            raise OutcomeNotAllowed("connects are only spent once a proposal is sent")
+        proposal.connects_spent = connects_spent
+    if earned_amount is not None:
+        if proposal.status != ProposalStatus.HIRED:
+            raise OutcomeNotAllowed("earnings can only be recorded on a hired proposal")
+        proposal.earned_amount = earned_amount
+        proposal.earned_currency = earned_currency
+    session.add(proposal)
+    session.commit()
+    session.refresh(proposal)
+    return proposal
+
+
 class InvalidTransition(ValueError):
     """The requested status change is not allowed from the current status."""
 
