@@ -28,3 +28,28 @@ export function formatClient(client: ClientStats): string[] {
   if (client.country) parts.push(client.country);
   return parts;
 }
+
+/** Rates are null when nothing was sent, which is not the same as 0%. */
+export function formatRate(rate: number | null): string {
+  return rate === null ? "–" : `${Math.round(rate * 100)}%`;
+}
+
+export function formatPkr(value: number | null): string {
+  return value === null ? "–" : `Rs ${Math.round(value).toLocaleString("en-US")}`;
+}
+
+/** Short form for chart labels: Rs 45K, Rs 1.2M. */
+export function formatPkrShort(value: number): string {
+  const short = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+  return `Rs ${short.format(value)}`;
+}
+
+/** "2026-12" -> "Dec 2026". */
+export function formatMonth(month: string): string {
+  const [year, number] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, number - 1, 1)).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
