@@ -60,6 +60,17 @@ describe("QueueCard", () => {
     expect(api.setProposalStatus).toHaveBeenCalledWith(9, 3, "approved");
   });
 
+  it("asks for connects once sent and for earnings once hired", () => {
+    const sent = { ...draft, status: "sent" as const, sent_at: "2026-12-01T00:00:00Z" };
+    const { rerender } = render(<QueueCard key="draft" initial={draft} />);
+    expect(screen.queryByLabelText("Connects spent")).toBeNull();
+    rerender(<QueueCard key="sent" initial={sent} />);
+    expect(screen.getByLabelText("Connects spent")).toBeTruthy();
+    expect(screen.queryByLabelText("Earned")).toBeNull();
+    rerender(<QueueCard key="hired" initial={{ ...sent, status: "hired" }} />);
+    expect(screen.getByLabelText("Earned")).toBeTruthy();
+  });
+
   it("shows an error when the change is rejected", async () => {
     vi.mocked(api.setProposalStatus).mockRejectedValue(new Error("409"));
     render(<QueueCard initial={draft} />);
