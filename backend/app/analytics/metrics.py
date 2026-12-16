@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from app.analytics.records import SentProposal
-from app.analytics.schema import Outcomes
+from app.analytics.schema import NicheOutcomes, Outcomes
 
 
 def _rate(part: int, whole: int) -> float | None:
@@ -23,3 +23,15 @@ def outcomes(records: Sequence[SentProposal]) -> Outcomes:
         reply_rate=_rate(replied, sent),
         win_rate=_rate(hired, sent),
     )
+
+
+def by_niche(records: Sequence[SentProposal]) -> list[NicheOutcomes]:
+    """Outcomes per niche, busiest first: a rate from 1 proposal should not lead the list."""
+    groups: dict[str, list[SentProposal]] = {}
+    for record in records:
+        groups.setdefault(record.niche, []).append(record)
+    rows = [
+        NicheOutcomes(niche=niche, **outcomes(group).model_dump())
+        for niche, group in groups.items()
+    ]
+    return sorted(rows, key=lambda row: (-row.sent, row.niche))

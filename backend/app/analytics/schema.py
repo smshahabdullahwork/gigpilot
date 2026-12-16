@@ -11,3 +11,7 @@ class Outcomes(BaseModel):
     waiting: int = Field(description="Sent, no reply and not closed yet")
     reply_rate: float | None = Field(description="replied / sent, 0 to 1")
     win_rate: float | None = Field(description="hired / sent, 0 to 1")
+
+
+class NicheOutcomes(Outcomes):
+    niche: str
