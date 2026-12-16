@@ -125,3 +125,14 @@ The MV3 extension in `extension/` injects `extractJob` into the active Upwork, L
 pp/alerts/ turns job-alert emails into jobs. A source (GmailSource, or FakeAlertSource in tests) yields AlertEmails; message.py decodes Gmail API payloads and html.py flattens HTML. parser.py splits a digest on its "View job" lines into one JobCreate per block, drops unsubscribe boilerplate, picks the platform from the sender and pairs job links only when counts match. poll.py feeds each job through ingest_job, so the content-hash and link dedupe apply and repeats only bump seen_count.
 
 POST /alerts/poll polls Gmail (503 unless GMAIL_ENABLED and the OAuth credentials are set). POST /alerts/email ingests an email you paste in, with no Gmail needed. Gmail access uses a refresh token with the read-only scope; the one-time consent flow is done outside the app.
+
+### Analytics
+
+`GET /analytics` (filters: `days`, `platform`) reports on proposals that were actually sent. Status changes stamp `sent_at`, `replied_at` and `closed_at`, so a proposal lost after a reply still counts as replied. `PUT /jobs/{id}/proposals/{pid}/outcome` records connects spent (prefilled from the posting on send) and money earned (hired only).
+
+- `app/analytics/niches.py` maps the parser's skills to niches; the job title decides, the skill list is the fallback.
+- `records.py` reduces each sent proposal to plain facts and `metrics.py` holds pure functions over them: outcomes, niches, connects ROI and earnings per month.
+- Money is stored in the currency the client paid and converted with `PKR_RATES` when read. These are fixed values you maintain, not a live feed. A currency with no rate is listed in `unconverted`, never silently dropped.
+- ROI only counts proposals with connects recorded, so free platforms do not inflate it.
+
+Proposals from before this existed fall back to their status and creation date. Old lost ones are skipped because nothing says whether they were sent.
