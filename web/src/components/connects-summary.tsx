@@ -22,7 +22,8 @@ export function ConnectsSummary({ connects }: { connects: ConnectsRoi }) {
       </dl>
       {connects.missing_connects > 0 && (
         <p className="text-sm text-slate-500">
-          {connects.missing_connects} sent proposals have no connects recorded and are left out here.
+          Left out: {connects.missing_connects} sent{" "}
+          {connects.missing_connects === 1 ? "proposal" : "proposals"} with no connects recorded.
         </p>
       )}
     </div>

@@ -19,13 +19,18 @@ describe("ConnectsSummary", () => {
     render(<ConnectsSummary connects={roi} />);
     expect(screen.getByText("Rs 840")).toBeTruthy();
     expect(screen.getByText("+900%")).toBeTruthy();
-    expect(screen.queryByText(/left out/)).toBeNull();
+    expect(screen.queryByText(/Left out/)).toBeNull();
   });
 
   it("shows a loss and mentions proposals it could not count", () => {
     render(<ConnectsSummary connects={{ ...roi, roi: -1, missing_connects: 3 }} />);
     expect(screen.getByText("-100%")).toBeTruthy();
-    expect(screen.getByText(/3 sent proposals/)).toBeTruthy();
+    expect(screen.getByText(/3 sent proposals with/)).toBeTruthy();
+  });
+
+  it("uses the singular for one uncounted proposal", () => {
+    render(<ConnectsSummary connects={{ ...roi, missing_connects: 1 }} />);
+    expect(screen.getByText(/1 sent proposal with/)).toBeTruthy();
   });
 
   it("shows a dash when the return is unknown", () => {
