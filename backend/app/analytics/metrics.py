@@ -2,8 +2,9 @@
 
 from collections.abc import Sequence
 
+from app.analytics.money import UnknownCurrency, to_pkr
 from app.analytics.records import SentProposal
-from app.analytics.schema import NicheOutcomes, Outcomes
+from app.analytics.schema import Earnings, MonthEarnings, NicheOutcomes, Outcomes
 
 
 def _rate(part: int, whole: int) -> float | None:
@@ -35,3 +36,38 @@ def by_niche(records: Sequence[SentProposal]) -> list[NicheOutcomes]:
         for niche, group in groups.items()
     ]
     return sorted(rows, key=lambda row: (-row.sent, row.niche))
+
+
+def _earned_pkr(record: SentProposal, rates: dict[str, float]) -> float:
+    return to_pkr(record.earned, record.currency or "USD", rates) if record.earned else 0.0
+
+
+def _months(first: str, last: str) -> list[str]:
+    """Every month from first to last, so a chart shows the quiet ones as gaps."""
+    year, month = map(int, first.split("-"))
+    months = [first]
+    while months[-1] < last:
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+        months.append(f"{year:04d}-{month:02d}")
+    return months
+
+
+def earnings(records: Sequence[SentProposal], rates: dict[str, float]) -> Earnings:
+    monthly: dict[str, float] = {}
+    unconverted: set[str] = set()
+    for record in records:
+        if not record.earned:
+            continue
+        try:
+            pkr = _earned_pkr(record, rates)
+        except UnknownCurrency:
+            unconverted.add(record.currency or "USD")
+            continue
+        month = (record.closed_at or record.sent_at).strftime("%Y-%m")
+        monthly[month] = monthly.get(month, 0.0) + pkr
+    months = _months(min(monthly), max(monthly)) if monthly else []
+    return Earnings(
+        total_pkr=round(sum(monthly.values()), 2),
+        by_month=[MonthEarnings(month=m, pkr=round(monthly.get(m, 0.0), 2)) for m in months],
+        unconverted=sorted(unconverted),
+    )

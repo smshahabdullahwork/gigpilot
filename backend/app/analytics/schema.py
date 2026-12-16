@@ -15,3 +15,16 @@ class Outcomes(BaseModel):
 
 class NicheOutcomes(Outcomes):
     niche: str
+
+
+class MonthEarnings(BaseModel):
+    month: str = Field(description="YYYY-MM, when the job was won")
+    pkr: float
+
+
+class Earnings(BaseModel):
+    total_pkr: float
+    by_month: list[MonthEarnings]
+    unconverted: list[str] = Field(
+        description="Currencies left out of the totals because PKR_RATES has no rate for them"
+    )
