@@ -4,7 +4,13 @@ from collections.abc import Sequence
 
 from app.analytics.money import UnknownCurrency, to_pkr
 from app.analytics.records import SentProposal
-from app.analytics.schema import Earnings, MonthEarnings, NicheOutcomes, Outcomes
+from app.analytics.schema import (
+    ConnectsRoi,
+    Earnings,
+    MonthEarnings,
+    NicheOutcomes,
+    Outcomes,
+)
 
 
 def _rate(part: int, whole: int) -> float | None:
@@ -70,4 +76,22 @@ def earnings(records: Sequence[SentProposal], rates: dict[str, float]) -> Earnin
         total_pkr=round(sum(monthly.values()), 2),
         by_month=[MonthEarnings(month=m, pkr=round(monthly.get(m, 0.0), 2)) for m in months],
         unconverted=sorted(unconverted),
+    )
+
+
+def connects_roi(
+    records: Sequence[SentProposal], rates: dict[str, float], connect_price_usd: float
+) -> ConnectsRoi:
+    paid = [r for r in records if r.connects is not None]
+    connects = sum(r.connects or 0 for r in paid)
+    earned = earnings(paid, rates).total_pkr
+    cost = to_pkr(connects * connect_price_usd, "USD", rates) if "USD" in rates else None
+    return ConnectsRoi(
+        proposals=len(paid),
+        connects=connects,
+        cost_pkr=cost,
+        earned_pkr=earned,
+        earned_per_connect_pkr=round(earned / connects, 2) if connects else None,
+        roi=round((earned - cost) / cost, 2) if cost else None,
+        missing_connects=len(records) - len(paid),
     )

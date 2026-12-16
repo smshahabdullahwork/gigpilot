@@ -28,3 +28,15 @@ class Earnings(BaseModel):
     unconverted: list[str] = Field(
         description="Currencies left out of the totals because PKR_RATES has no rate for them"
     )
+
+
+class ConnectsRoi(BaseModel):
+    """Only covers proposals with connects recorded, so other platforms don't inflate it."""
+
+    proposals: int
+    connects: int
+    cost_pkr: float | None = Field(description="None when PKR_RATES has no USD rate")
+    earned_pkr: float
+    earned_per_connect_pkr: float | None
+    roi: float | None = Field(description="(earned - cost) / cost; -1 means nothing came back")
+    missing_connects: int = Field(description="Sent proposals with no connects recorded")
