@@ -96,3 +96,15 @@ def test_status_times_stay_empty_for_old_proposals(monkeypatch, tmp_path):
     cols = {c["name"] for c in sa.inspect(engine).get_columns("proposal")}
     assert not {"sent_at", "replied_at", "closed_at"} & cols
     engine.dispose()
+
+
+def test_migrated_proposal_table_matches_the_model(monkeypatch, tmp_path):
+    from app.models import Proposal
+
+    url = f"sqlite:///{(tmp_path / 'c.db').as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    command.upgrade(_config(url), "head")
+    engine = sa.create_engine(url)
+    migrated = {c["name"] for c in sa.inspect(engine).get_columns("proposal")}
+    assert migrated == set(Proposal.__table__.columns.keys())
+    engine.dispose()
