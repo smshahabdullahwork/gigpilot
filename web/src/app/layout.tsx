@@ -22,6 +22,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/queue" className="hover:text-slate-900">
               Queue
             </Link>
+            <Link href="/analytics" className="hover:text-slate-900">
+              Analytics
+            </Link>
           </nav>
         </header>
         <main className="mx-auto max-w-4xl px-6 py-6">{children}</main>
