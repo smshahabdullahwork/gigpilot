@@ -62,3 +62,12 @@ Content-Type: application/json
 
 ### Poll Gmail (needs GMAIL_ENABLED=true)
 POST http://localhost:8000/alerts/poll
+
+### Record what a hired proposal cost and earned
+PUT http://localhost:8000/jobs/1/proposals/1/outcome
+Content-Type: application/json
+
+{"connects_spent": 12, "earned_amount": 500, "earned_currency": "USD"}
+
+### Analytics for Upwork proposals sent in the last 90 days
+GET http://localhost:8000/analytics?days=90&platform=upwork
