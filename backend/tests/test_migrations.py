@@ -67,3 +67,32 @@ def test_proposal_critique_columns_default_for_old_rows(monkeypatch, tmp_path):
     cols = {c["name"] for c in sa.inspect(engine).get_columns("proposal")}
     assert not {"critique", "first_score", "revisions"} & cols
     engine.dispose()
+
+
+def test_status_times_stay_empty_for_old_proposals(monkeypatch, tmp_path):
+    url = f"sqlite:///{(tmp_path / 't.db').as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    cfg = _config(url)
+
+    command.upgrade(cfg, "0007")
+    engine = sa.create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            sa.text("INSERT INTO job (raw_text, created_at) VALUES ('j', CURRENT_TIMESTAMP)")
+        )
+        conn.execute(
+            sa.text(
+                "INSERT INTO proposal (job_id, body, status, created_at) "
+                "VALUES (1, 'b', 'sent', CURRENT_TIMESTAMP)"
+            )
+        )
+
+    command.upgrade(cfg, "0008")
+    with engine.connect() as conn:
+        row = conn.execute(sa.text("SELECT sent_at, replied_at, closed_at FROM proposal")).one()
+    assert tuple(row) == (None, None, None)
+
+    command.downgrade(cfg, "0007")
+    cols = {c["name"] for c in sa.inspect(engine).get_columns("proposal")}
+    assert not {"sent_at", "replied_at", "closed_at"} & cols
+    engine.dispose()
