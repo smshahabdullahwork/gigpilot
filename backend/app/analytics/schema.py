@@ -40,3 +40,10 @@ class ConnectsRoi(BaseModel):
     earned_per_connect_pkr: float | None
     roi: float | None = Field(description="(earned - cost) / cost; -1 means nothing came back")
     missing_connects: int = Field(description="Sent proposals with no connects recorded")
+
+
+class AnalyticsReport(BaseModel):
+    outcomes: Outcomes
+    niches: list[NicheOutcomes]
+    connects: ConnectsRoi
+    earnings: Earnings
