@@ -164,3 +164,20 @@ export interface NotificationSettings {
   configured: boolean;
   min_score: number;
 }
+
+export interface DayCost {
+  day: string;
+  calls: number;
+  cached_calls: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+  cost_usd: number;
+}
+
+export interface CostReport {
+  days: DayCost[];
+  total_calls: number;
+  total_cached_calls: number;
+  total_cost_usd: number;
+  today_cost_usd: number;
+}
