@@ -44,5 +44,15 @@ def test_telegram_defaults_and_overrides(monkeypatch):
     assert s.telegram_enabled is True and s.notify_min_score == 7.5
 
 
+def test_llm_cost_and_cache_defaults(monkeypatch):
+    for key in ("LLM_PRICES", "LLM_CACHE_ENABLED", "LLM_CACHE_TTL_HOURS"):
+        monkeypatch.delenv(key, raising=False)
+    s = Settings(_env_file=None)
+    assert s.llm_cache_enabled is True and s.llm_cache_ttl_hours == 24
+    assert s.llm_prices["gemini/gemini-2.0-flash"] == [0.10, 0.40]
+    monkeypatch.setenv("LLM_PRICES", '{"openai/gpt-4o": [2.5, 10]}')
+    assert Settings(_env_file=None).llm_prices == {"openai/gpt-4o": [2.5, 10]}
+
+
 def test_get_settings_is_cached():
     assert get_settings() is get_settings()

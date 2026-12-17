@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None
     openai_api_key: str | None = None
 
+    # Cost tracking. USD per million tokens as [input, output], keyed by "provider/model".
+    # Models not listed cost 0 (free tiers, the fake LLM). Set these to match your plan.
+    llm_prices: dict[str, list[float]] = {"gemini/gemini-2.0-flash": [0.10, 0.40]}
+    # Reuse the answer when the exact same prompt was asked recently.
+    llm_cache_enabled: bool = True
+    llm_cache_ttl_hours: int = 24
+
     # Use the LLM when parsing jobs. Off means regex-only parsing: free and offline.
     parse_with_llm: bool = True
     # What to parse when a new job is captured: nothing, the free regex pass, or regex + LLM.
