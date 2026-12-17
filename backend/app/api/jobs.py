@@ -11,11 +11,13 @@ from app.language import detect_language
 from app.language.explain import ExplainError, explain_job
 from app.llm import LLMClient, LLMError, get_llm_client
 from app.models import Job
+from app.notifications.telegram import TelegramError, TelegramNotifier
 from app.prep import InterviewPrep, PrepError, prepare_interview
 from app.schemas.jobs import JobCreate, JobPage, JobRead
 from app.schemas.language import JobExplanation
 from app.services.analysis import analyze_and_store
 from app.services.jobs import JobFilters, JobSort, ingest_job, list_jobs, parse_and_store
+from app.services.notifications import notify_if_worthy
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -87,15 +89,31 @@ def create_job(
     return JobRead.model_validate(result.job)
 
 
+def get_notifier() -> TelegramNotifier | None:
+    """Telegram sender, or None when no bot is configured. Overridden in tests."""
+    try:
+        return TelegramNotifier(get_settings())
+    except TelegramError:
+        return None
+
+
+NotifierDep = Annotated[TelegramNotifier | None, Depends(get_notifier)]
+
+
 @router.post(
     "/{job_id}/analyze", response_model=JobRead, responses={404: {"description": "No such job"}}
 )
-def analyze_job(job_id: int, session: SessionDep, llm: ParserLLMDep) -> JobRead:
-    """Parse (if needed) and score a job on the rubric, with a reason for each score."""
+def analyze_job(
+    job_id: int, session: SessionDep, llm: ParserLLMDep, notifier: NotifierDep
+) -> JobRead:
+    """Parse (if needed) and score a job on the rubric, with a reason for each score.
+
+    Strong jobs with no high red flag also go out as a Telegram alert when that is on."""
     job = session.get(Job, job_id)
     if job is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "job not found")
     analyze_and_store(session, job, llm)
+    notify_if_worthy(session, job, get_settings(), notifier)
     return JobRead.model_validate(job)
 
 
