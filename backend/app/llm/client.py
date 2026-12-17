@@ -1,7 +1,9 @@
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import timedelta
 
+from sqlalchemy.engine import Engine
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from app.config import Settings, get_settings
@@ -116,6 +118,21 @@ class LLMClient:
         return self._record(LLMResponse(text=text, model=self.model_name, usage=usage))
 
 
-def get_llm_client(settings: Settings | None = None) -> LLMClient:
+def get_llm_client(settings: Settings | None = None, engine: Engine | None = None) -> LLMClient:
+    """Client wired to the app database: calls are logged and answers cached per settings."""
+    from app.db import get_engine
+    from app.llm.cache import DbPromptCache
+    from app.services.llm_usage import record_call
+
     s = settings or get_settings()
-    return LLMClient(provider=s.llm_provider, model=s.llm_model)
+    db = engine or get_engine()
+    cache = (
+        DbPromptCache(db, timedelta(hours=s.llm_cache_ttl_hours)) if s.llm_cache_enabled else None
+    )
+    return LLMClient(
+        provider=s.llm_provider,
+        model=s.llm_model,
+        cache=cache,
+        recorder=lambda response: record_call(db, response),
+        prices=s.llm_prices,
+    )
