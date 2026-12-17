@@ -136,3 +136,12 @@ POST /alerts/poll polls Gmail (503 unless GMAIL_ENABLED and the OAuth credential
 - ROI only counts proposals with connects recorded, so free platforms do not inflate it.
 
 Proposals from before this existed fall back to their status and creation date. Old lost ones are skipped because nothing says whether they were sent.
+
+## Notifications
+
+When a job is analysed (`POST /jobs/{id}/analyze`), `app/services/notifications.py` may send one Telegram message. A job qualifies when its overall score is at least `NOTIFY_MIN_SCORE` (default 8) and the scam check found no high severity flag (`app/notifications/rules.py`).
+
+- Off by default. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, then switch it on with `TELEGRAM_ENABLED=true` or at runtime with `PUT /settings/notifications` (the stored toggle wins over the env value). `POST /settings/notifications/test` sends a test message.
+- `notified_at` is set after a successful send, so re-analysing a job never alerts twice.
+- A Telegram outage never fails analysis: the error is logged and `notified_at` stays empty so a later analysis can retry.
+- Tests use a mocked transport; the live Bot API is not called.
