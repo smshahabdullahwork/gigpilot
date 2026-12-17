@@ -28,3 +28,5 @@ class Job(SQLModel, table=True):
     analyzed_at: datetime | None = None
     # RedFlagReport as JSON from the scam check run with the analysis.
     red_flags: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
+    # When a Telegram alert went out for this job; set once so re-analysing never re-alerts.
+    notified_at: datetime | None = None
