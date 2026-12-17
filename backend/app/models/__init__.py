@@ -1,6 +1,7 @@
+from app.models.app_setting import AppSetting
 from app.models.client import Client
 from app.models.job import Job
 from app.models.profile import ProfileItem
 from app.models.proposal import Proposal
 
-__all__ = ["Client", "Job", "ProfileItem", "Proposal"]
+__all__ = ["AppSetting", "Client", "Job", "ProfileItem", "Proposal"]
