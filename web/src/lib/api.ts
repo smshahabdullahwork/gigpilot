@@ -1,4 +1,12 @@
-import type { AnalyticsReport, Job, JobPage, JobSort, Proposal, ProposalStatus } from "./types";
+import type {
+  AnalyticsReport,
+  Job,
+  JobPage,
+  JobSort,
+  NotificationSettings,
+  Proposal,
+  ProposalStatus,
+} from "./types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -128,6 +136,27 @@ export function fetchAnalytics(
   if (query.platform) params.set("platform", query.platform);
   const qs = params.toString();
   return request<AnalyticsReport>(`/analytics${qs ? `?${qs}` : ""}`, {}, fetchImpl);
+}
+
+export function fetchNotificationSettings(
+  fetchImpl: typeof fetch = fetch,
+): Promise<NotificationSettings> {
+  return request<NotificationSettings>("/settings/notifications", {}, fetchImpl);
+}
+
+export function saveNotificationsEnabled(
+  enabled: boolean,
+  fetchImpl: typeof fetch = fetch,
+): Promise<NotificationSettings> {
+  return request<NotificationSettings>(
+    "/settings/notifications",
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled }),
+    },
+    fetchImpl,
+  );
 }
 
 export interface OutcomeInput {
