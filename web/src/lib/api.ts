@@ -1,5 +1,6 @@
 import type {
   AnalyticsReport,
+  CostReport,
   Job,
   JobPage,
   JobSort,
@@ -136,6 +137,10 @@ export function fetchAnalytics(
   if (query.platform) params.set("platform", query.platform);
   const qs = params.toString();
   return request<AnalyticsReport>(`/analytics${qs ? `?${qs}` : ""}`, {}, fetchImpl);
+}
+
+export function fetchDailyCosts(days = 7, fetchImpl: typeof fetch = fetch): Promise<CostReport> {
+  return request<CostReport>(`/costs/daily?days=${days}`, {}, fetchImpl);
 }
 
 export function fetchNotificationSettings(

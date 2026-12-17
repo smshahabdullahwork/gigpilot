@@ -4,6 +4,7 @@ import {
   buildJobsUrl,
   createProposal,
   fetchAnalytics,
+  fetchDailyCosts,
   fetchJob,
   fetchJobs,
   fetchNotificationSettings,
@@ -113,6 +114,16 @@ describe("fetchAnalytics", () => {
     await fetchAnalytics({ days: 30, platform: "upwork" }, fake as unknown as typeof fetch);
     expect(fake.mock.calls[0][0]).toBe("http://localhost:8000/analytics");
     expect(fake.mock.calls[1][0]).toBe("http://localhost:8000/analytics?days=30&platform=upwork");
+  });
+});
+
+describe("fetchDailyCosts", () => {
+  it("asks for the number of days", async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ days: [] }) });
+    await fetchDailyCosts(14, fake as unknown as typeof fetch);
+    await fetchDailyCosts(undefined, fake as unknown as typeof fetch);
+    expect(fake.mock.calls[0][0]).toBe("http://localhost:8000/costs/daily?days=14");
+    expect(fake.mock.calls[1][0]).toBe("http://localhost:8000/costs/daily?days=7");
   });
 });
 
