@@ -6,8 +6,10 @@ import {
   fetchAnalytics,
   fetchJob,
   fetchJobs,
+  fetchNotificationSettings,
   fetchProposals,
   fetchQueue,
+  saveNotificationsEnabled,
   saveOutcome,
   saveProposalBody,
   setProposalStatus,
@@ -111,6 +113,25 @@ describe("fetchAnalytics", () => {
     await fetchAnalytics({ days: 30, platform: "upwork" }, fake as unknown as typeof fetch);
     expect(fake.mock.calls[0][0]).toBe("http://localhost:8000/analytics");
     expect(fake.mock.calls[1][0]).toBe("http://localhost:8000/analytics?days=30&platform=upwork");
+  });
+});
+
+describe("notification settings", () => {
+  it("reads the current settings", async () => {
+    const body = { enabled: false, configured: true, min_score: 8 };
+    const fake = vi.fn().mockResolvedValue({ ok: true, json: async () => body });
+    const result = await fetchNotificationSettings(fake as unknown as typeof fetch);
+    expect(fake.mock.calls[0][0]).toBe("http://localhost:8000/settings/notifications");
+    expect(result).toEqual(body);
+  });
+
+  it("puts the toggle", async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ enabled: true }) });
+    await saveNotificationsEnabled(true, fake as unknown as typeof fetch);
+    const [url, init] = fake.mock.calls[0];
+    expect(url).toBe("http://localhost:8000/settings/notifications");
+    expect(init.method).toBe("PUT");
+    expect(JSON.parse(init.body)).toEqual({ enabled: true });
   });
 });
 
