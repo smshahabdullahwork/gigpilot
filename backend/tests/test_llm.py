@@ -1,6 +1,6 @@
 import pytest
 
-from app.llm import FakeProvider, LLMClient, LLMError
+from app.llm import FakeProvider, LLMClient, LLMError, get_llm_client
 
 
 def test_fake_provider_returns_scripted_responses():
@@ -61,6 +61,26 @@ def test_litellm_path(monkeypatch):
     c = LLMClient("gemini", "flash", timeout=5)
     assert c.complete("p").text == "real"
     assert seen["model"] == "gemini/flash" and seen["timeout"] == 5
+
+
+def test_get_llm_client_logs_and_caches_through_the_database(monkeypatch, engine, db):
+    from sqlmodel import select
+
+    from app.models import LLMCall
+
+    monkeypatch.setenv("LLM_PROVIDER", "fake")
+    monkeypatch.setenv("LLM_MODEL", "m")
+    client = get_llm_client(engine=engine)
+    client.complete("same prompt")
+    client.complete("same prompt")
+    calls = db.exec(select(LLMCall).order_by(LLMCall.id)).all()
+    assert [c.cached for c in calls] == [False, True]
+
+
+def test_cache_can_be_switched_off(monkeypatch, engine):
+    monkeypatch.setenv("LLM_PROVIDER", "fake")
+    monkeypatch.setenv("LLM_CACHE_ENABLED", "false")
+    assert get_llm_client(engine=engine).cache is None
 
 
 def test_get_llm_client_uses_settings(monkeypatch):
