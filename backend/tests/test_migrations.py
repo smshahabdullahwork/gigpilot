@@ -98,6 +98,27 @@ def test_status_times_stay_empty_for_old_proposals(monkeypatch, tmp_path):
     engine.dispose()
 
 
+def test_job_notified_at_is_empty_for_old_jobs(monkeypatch, tmp_path):
+    url = f"sqlite:///{(tmp_path / 'n.db').as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    cfg = _config(url)
+
+    command.upgrade(cfg, "0010")
+    engine = sa.create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            sa.text("INSERT INTO job (raw_text, created_at) VALUES ('j', CURRENT_TIMESTAMP)")
+        )
+
+    command.upgrade(cfg, "0011")
+    with engine.connect() as conn:
+        assert conn.execute(sa.text("SELECT notified_at FROM job")).scalar() is None
+
+    command.downgrade(cfg, "0010")
+    assert "notified_at" not in {c["name"] for c in sa.inspect(engine).get_columns("job")}
+    engine.dispose()
+
+
 def test_migrated_proposal_table_matches_the_model(monkeypatch, tmp_path):
     from app.models import Proposal
 
