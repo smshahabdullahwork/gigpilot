@@ -6,7 +6,16 @@ import {
   formatPkr,
   formatPkrShort,
   formatRate,
+  formatUsd,
 } from "./format";
+
+describe("formatUsd", () => {
+  it("shows cents normally and four decimals for sub-cent spend", () => {
+    expect(formatUsd(0)).toBe("$0.00");
+    expect(formatUsd(1.256)).toBe("$1.26");
+    expect(formatUsd(0.0042)).toBe("$0.0042");
+  });
+});
 
 const empty = {
   payment_verified: null,

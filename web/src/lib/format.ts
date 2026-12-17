@@ -44,6 +44,11 @@ export function formatPkrShort(value: number): string {
   return `Rs ${short.format(value)}`;
 }
 
+/** LLM spend is tiny per call, so keep four decimals below a cent: $0.0042. */
+export function formatUsd(value: number): string {
+  return `$${value.toFixed(value > 0 && value < 0.01 ? 4 : 2)}`;
+}
+
 /** "2026-12" -> "Dec 2026". */
 export function formatMonth(month: string): string {
   const [year, number] = month.split("-").map(Number);
