@@ -51,6 +51,13 @@ class Settings(BaseSettings):
     pkr_rates: dict[str, float] = {"PKR": 1.0, "USD": 280.0, "GBP": 370.0, "EUR": 325.0}
     connect_price_usd: float = 0.15
 
+    # Telegram alerts for strong jobs. Needs a bot token and chat id, so off by default.
+    # The on/off switch can also be flipped at runtime from the settings API.
+    telegram_enabled: bool = False
+    telegram_bot_token: str | None = None
+    telegram_chat_id: str | None = None
+    notify_min_score: float = 8.0
+
     database_url: str = "sqlite:///./gigpilot.db"
     # Create missing tables at startup. Handy for local SQLite; use Alembic in prod.
     db_auto_create: bool = True

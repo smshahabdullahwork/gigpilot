@@ -32,5 +32,17 @@ def test_refine_defaults_and_overrides(monkeypatch):
     assert s.refine_proposals is False and s.critic_pass_score == 9.5
 
 
+def test_telegram_defaults_and_overrides(monkeypatch):
+    for key in ("TELEGRAM_ENABLED", "TELEGRAM_BOT_TOKEN", "NOTIFY_MIN_SCORE"):
+        monkeypatch.delenv(key, raising=False)
+    s = Settings(_env_file=None)
+    assert s.telegram_enabled is False and s.telegram_bot_token is None
+    assert s.notify_min_score == 8.0
+    monkeypatch.setenv("TELEGRAM_ENABLED", "true")
+    monkeypatch.setenv("NOTIFY_MIN_SCORE", "7.5")
+    s = Settings(_env_file=None)
+    assert s.telegram_enabled is True and s.notify_min_score == 7.5
+
+
 def test_get_settings_is_cached():
     assert get_settings() is get_settings()
