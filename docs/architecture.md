@@ -145,3 +145,12 @@ When a job is analysed (`POST /jobs/{id}/analyze`), `app/services/notifications.
 - `notified_at` is set after a successful send, so re-analysing a job never alerts twice.
 - A Telegram outage never fails analysis: the error is logged and `notified_at` stays empty so a later analysis can retry.
 - Tests use a mocked transport; the live Bot API is not called.
+
+## Cost tracking and caching
+
+Every request through `LLMClient` (`app/llm/client.py`) is logged to the `llm_call` table by `get_llm_client`: model, prompt and completion tokens, USD cost and whether the answer came from the cache.
+
+- Tokens come from the provider's `usage` when it reports one, otherwise they are estimated from the text length (about 4 characters per token). Cost is `LLM_PRICES` (USD per million tokens, `[input, output]`, keyed by `provider/model`); models without a price cost 0, which also covers the fake LLM.
+- The prompt cache (`app/llm/cache.py`) stores answers in `llm_cache_entry`, keyed by a hash of model, system prompt and prompt, and expires them after `LLM_CACHE_TTL_HOURS`. A hit skips the provider and is logged as a free call. Failed calls are never cached. Turn it off with `LLM_CACHE_ENABLED=false`.
+- Logging problems are swallowed with a warning, so they never break a request.
+- `GET /costs/daily?days=7` returns one entry per UTC day (quiet days included) with calls, cached calls, tokens and cost, plus totals and today's cost. The Settings page shows it as a small widget.
