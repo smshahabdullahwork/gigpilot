@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import alerts, analytics, health, jobs, profile, proposals
+from app.api import settings as settings_api
 from app.config import get_settings
 from app.db import init_db
 from app.logging import setup_logging
@@ -35,6 +36,7 @@ def create_app() -> FastAPI:
     app.include_router(profile.router)
     app.include_router(proposals.router)
     app.include_router(proposals.queue_router)
+    app.include_router(settings_api.router)
     return app
 
 
