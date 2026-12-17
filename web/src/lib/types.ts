@@ -158,3 +158,9 @@ export interface AnalyticsReport {
   connects: ConnectsRoi;
   earnings: Earnings;
 }
+
+export interface NotificationSettings {
+  enabled: boolean;
+  configured: boolean;
+  min_score: number;
+}
