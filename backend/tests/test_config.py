@@ -54,5 +54,12 @@ def test_llm_cost_and_cache_defaults(monkeypatch):
     assert Settings(_env_file=None).llm_prices == {"openai/gpt-4o": [2.5, 10]}
 
 
+def test_demo_mode_defaults_off_and_can_be_enabled(monkeypatch):
+    monkeypatch.delenv("DEMO_MODE", raising=False)
+    assert Settings(_env_file=None).demo_mode is False
+    monkeypatch.setenv("DEMO_MODE", "true")
+    assert Settings(_env_file=None).demo_mode is True
+
+
 def test_get_settings_is_cached():
     assert get_settings() is get_settings()
