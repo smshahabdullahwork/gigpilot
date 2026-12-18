@@ -3,7 +3,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session, func, or_, select
+from sqlmodel import Session, col, func, or_, select
 
 from app.ingest.hashing import content_hash
 from app.ingest.platforms import Platform, detect_platform
@@ -71,11 +71,13 @@ def list_jobs(
     for term in (filters.q or "").split():
         # Every word must appear somewhere; LIKE is case-insensitive for ASCII in SQLite.
         pattern = f"%{term}%"
-        query = query.where(or_(Job.title.ilike(pattern), Job.raw_text.ilike(pattern)))
+        query = query.where(or_(col(Job.title).ilike(pattern), col(Job.raw_text).ilike(pattern)))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
     # Jobs that keep showing up in alerts are often still open, so they can float up.
-    key = Job.last_seen_at if sort is JobSort.LAST_SEEN else Job.created_at
-    page = session.exec(query.order_by(key.desc(), Job.id.desc()).offset(offset).limit(limit)).all()
+    key = col(Job.last_seen_at if sort is JobSort.LAST_SEEN else Job.created_at)
+    page = session.exec(
+        query.order_by(key.desc(), col(Job.id).desc()).offset(offset).limit(limit)
+    ).all()
     return list(page), total
 
 
