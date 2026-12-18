@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None
     openai_api_key: str | None = None
 
+    # Demo mode swaps the LLM for a built-in fake so the app runs with no API key or network.
+    demo_mode: bool = False
+
     # Cost tracking. USD per million tokens as [input, output], keyed by "provider/model".
     # Models not listed cost 0 (free tiers, the fake LLM). Set these to match your plan.
     llm_prices: dict[str, list[float]] = {"gemini/gemini-2.0-flash": [0.10, 0.40]}
