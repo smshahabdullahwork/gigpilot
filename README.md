@@ -44,6 +44,16 @@ uv run uvicorn app.main:app --reload
 
 Check it: http://127.0.0.1:8000/health
 
+## Demo with Docker
+
+No API key needed. Demo mode uses a built-in fake LLM and fills a fresh database with sample jobs, notes and one draft proposal:
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:3000 for the dashboard and http://localhost:8000/docs for the API. Data lives in the `gigpilot-data` volume. To use a real provider, put your keys in a `.env` file and run with `DEMO_MODE=false`. Without Docker, `DEMO_MODE=true` plus `make seed` (or `.\tasks.ps1 seed`) does the same locally.
+
 ## Project structure
 
 ```
