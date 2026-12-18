@@ -11,10 +11,27 @@ from app.db import init_db
 from app.logging import setup_logging
 
 
+def _seed_demo() -> None:
+    """Fill a fresh demo database so the dashboard is not empty on first open."""
+    from sqlmodel import Session
+
+    from app.api.profile import get_store
+    from app.db import get_engine
+    from app.llm import get_llm_client
+    from app.seed.run import seed_if_empty
+
+    engine = get_engine()
+    with Session(engine) as session:
+        seed_if_empty(session, get_store(), get_llm_client(engine=engine))
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    if get_settings().db_auto_create:
+    settings = get_settings()
+    if settings.db_auto_create:
         init_db()
+    if settings.demo_mode:
+        _seed_demo()
     yield
 
 
