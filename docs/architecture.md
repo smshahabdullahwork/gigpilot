@@ -154,3 +154,11 @@ Every request through `LLMClient` (`app/llm/client.py`) is logged to the `llm_ca
 - The prompt cache (`app/llm/cache.py`) stores answers in `llm_cache_entry`, keyed by a hash of model, system prompt and prompt, and expires them after `LLM_CACHE_TTL_HOURS`. A hit skips the provider and is logged as a free call. Failed calls are never cached. Turn it off with `LLM_CACHE_ENABLED=false`.
 - Logging problems are swallowed with a warning, so they never break a request.
 - `GET /costs/daily?days=7` returns one entry per UTC day (quiet days included) with calls, cached calls, tokens and cost, plus totals and today's cost. The Settings page shows it as a small widget.
+
+## Demo mode and Docker
+
+`DEMO_MODE=true` makes `get_llm_client` return a client backed by `FakeProvider(demo_reply)` (`app/llm/demo.py`). `demo_reply` looks at the system prompt and returns a canned JSON answer for the matching task (parser, red flags, proposal writer, critic, reviser, prep, Urdu explanation), so every endpoint works offline. Costs are 0 and the model shows as `fake/demo`.
+
+- On startup in demo mode the app calls `seed_if_empty` (`app/seed/run.py`): sample portfolio notes, four sample jobs (one scam) that are ingested and analyzed through the normal services, and one refined draft proposal. A database that already has any job is left alone.
+- `python -m app.seed` runs the same seeding by hand; notes replace themselves and jobs dedupe, so it is safe to repeat.
+- `docker-compose.yml` runs `api` (port 8000) and `web` (port 3000), with the SQLite file and the Chroma index in the `gigpilot-data` volume mounted at `/data`. `web` shares the `api` network namespace so server-rendered pages and the browser both reach the API at `localhost:8000`. A `seed` profile service re-runs seeding on demand.
