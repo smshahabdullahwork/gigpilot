@@ -14,8 +14,8 @@ services:
     volumes:
       - gigpilot-data:/data
     ports:
-      - "8000:8000"
-      - "3000:3000" # the web container shares this network, so its port is published here
+      - "${API_PORT:-8000}:8000"
+      - "${WEB_PORT:-3000}:3000" # the web container shares this network, so its port is published here
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
       interval: 10s
