@@ -129,9 +129,15 @@ def get_llm_client(settings: Settings | None = None, engine: Engine | None = Non
     cache = (
         DbPromptCache(db, timedelta(hours=s.llm_cache_ttl_hours)) if s.llm_cache_enabled else None
     )
+    provider, model, fake = s.llm_provider, s.llm_model, None
+    if s.demo_mode:
+        from app.llm.demo import demo_reply
+
+        provider, model, fake = "fake", "demo", FakeProvider(demo_reply)
     return LLMClient(
-        provider=s.llm_provider,
-        model=s.llm_model,
+        provider=provider,
+        model=model,
+        fake=fake,
         cache=cache,
         recorder=lambda response: record_call(db, response),
         prices=s.llm_prices,
