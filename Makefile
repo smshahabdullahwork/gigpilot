@@ -1,4 +1,4 @@
-.PHONY: install dev test lint fmt
+.PHONY: install dev test lint fmt seed demo
 
 install:
 	cd backend && uv sync --extra dev
@@ -14,3 +14,9 @@ lint:
 
 fmt:
 	cd backend && uv run ruff check . --fix && uv run ruff format .
+
+seed:
+	cd backend && DEMO_MODE=true uv run python -m app.seed
+
+demo:
+	docker compose up --build

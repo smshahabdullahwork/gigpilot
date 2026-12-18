@@ -1,4 +1,9 @@
-param([Parameter(Position = 0)][ValidateSet("install", "dev", "test", "lint", "fmt")][string]$Task = "dev")
+param([Parameter(Position = 0)][ValidateSet("install", "dev", "test", "lint", "fmt", "seed", "demo")][string]$Task = "dev")
+
+if ($Task -eq "demo") {
+    docker compose up --build
+    return
+}
 
 Push-Location (Join-Path $PSScriptRoot "backend")
 try {
@@ -8,6 +13,7 @@ try {
         "test"    { uv run pytest }
         "lint"    { uv run ruff check .; uv run ruff format --check . }
         "fmt"     { uv run ruff check . --fix; uv run ruff format . }
+        "seed"    { $env:DEMO_MODE = "true"; uv run python -m app.seed }
     }
 }
 finally {
