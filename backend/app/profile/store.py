@@ -49,14 +49,16 @@ class ProfileStore:
             n_results=min(limit, self._col.count()),
             where={"kind": kind} if kind else None,
         )
+        # A query with n_results >= 1 always fills these lists; chroma types them as optional.
+        docs = (res["documents"] or [[]])[0]
+        metas = (res["metadatas"] or [[]])[0]
+        dists = (res["distances"] or [[]])[0]
         hits = []
-        for doc, meta, dist in zip(
-            res["documents"][0], res["metadatas"][0], res["distances"][0], strict=True
-        ):
+        for doc, meta, dist in zip(docs, metas, dists, strict=True):
             hits.append(
                 SearchHit(
-                    item_id=int(meta["item_id"]),
-                    chunk_index=int(meta["chunk"]),
+                    item_id=int(str(meta["item_id"])),
+                    chunk_index=int(str(meta["chunk"])),
                     text=doc,
                     score=round(1.0 - float(dist), 4),
                     kind=str(meta["kind"]),
