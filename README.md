@@ -52,7 +52,7 @@ No API key needed. Demo mode uses a built-in fake LLM and fills a fresh database
 docker compose up --build
 ```
 
-Open http://localhost:3000 for the dashboard and http://localhost:8000/docs for the API. Data lives in the `gigpilot-data` volume. To use a real provider, put your keys in a `.env` file and run with `DEMO_MODE=false`. Without Docker, `DEMO_MODE=true` plus `make seed` (or `.\tasks.ps1 seed`) does the same locally.
+Open http://localhost:3000 for the dashboard and http://localhost:8000/docs for the API. Data lives in the `gigpilot-data` volume. If port 8000 or 3000 is taken, set `API_PORT` / `WEB_PORT` (the dashboard still calls the API at `localhost:8000`, so rebuild web with `NEXT_PUBLIC_API_URL` if you move the API port). To use a real provider, put your keys in a `.env` file and run with `DEMO_MODE=false`. Without Docker, `DEMO_MODE=true` plus `make seed` (or `.\tasks.ps1 seed`) does the same locally.
 
 ## Project structure
 
