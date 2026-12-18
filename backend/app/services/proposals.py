@@ -1,4 +1,4 @@
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from app.llm import LLMClient
 from app.models import Job, Proposal
@@ -64,7 +64,7 @@ def create_draft(
 
 
 def list_proposals(session: Session, job_id: int) -> list[Proposal]:
-    stmt = select(Proposal).where(Proposal.job_id == job_id).order_by(Proposal.id.desc())  # type: ignore[attr-defined]
+    stmt = select(Proposal).where(Proposal.job_id == job_id).order_by(col(Proposal.id).desc())
     return list(session.exec(stmt).all())
 
 
@@ -149,7 +149,7 @@ def list_by_status(
     session: Session, status: ProposalStatus | None = None, limit: int = 100
 ) -> list[Proposal]:
     """Proposals across all jobs, newest first, optionally only one status (the queue)."""
-    stmt = select(Proposal).order_by(Proposal.id.desc()).limit(limit)  # type: ignore[attr-defined]
+    stmt = select(Proposal).order_by(col(Proposal.id).desc()).limit(limit)
     if status is not None:
         stmt = stmt.where(Proposal.status == status.value)
     return list(session.exec(stmt).all())
