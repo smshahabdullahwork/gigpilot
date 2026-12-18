@@ -14,6 +14,12 @@ def test_great_client_scores_high():
     assert "payment verified" in result.reason
 
 
+def test_mid_spend_gets_a_small_bonus():
+    mid = score_client_quality(_job(total_spent=2_000))
+    none = score_client_quality(_job(total_spent=500))
+    assert mid.score == none.score + 0.5
+
+
 def test_unverified_new_client_scores_low():
     result = score_client_quality(_job(payment_verified=False, total_spent=0))
     assert result.score == 1
