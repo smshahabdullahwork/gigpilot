@@ -1,0 +1,49 @@
+# Run everything: `docker compose up --build`, then open http://localhost:3000.
+# Demo mode is on by default (fake LLM, sample data). Set DEMO_MODE=false and add your
+# keys in a .env file next to this one to use a real provider.
+services:
+  api:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DATABASE_URL: sqlite:////data/gigpilot.db
+      CHROMA_PATH: /data/chroma
+    volumes:
+      - gigpilot-data:/data
+    ports:
+      - "8000:8000"
+      - "3000:3000" # the web container shares this network, so its port is published here
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  seed:
+    build: ./backend
+    command: ["python", "-m", "app.seed"]
+    profiles: ["seed"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DATABASE_URL: sqlite:////data/gigpilot.db
+      CHROMA_PATH: /data/chroma
+    volumes:
+      - gigpilot-data:/data
+
+  web:
+    build:
+      context: ./web
+    # Sharing the api network lets server-rendered pages and the browser both use localhost:8000.
+    network_mode: "service:api"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  gigpilot-data:
