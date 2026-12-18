@@ -11,6 +11,12 @@ def test_empty_text_gives_no_chunks():
     assert chunk_text("  \n\n ") == []
 
 
+def test_text_without_sentence_breaks_is_hard_split_within_limit():
+    chunks = chunk_text("x" * 2500, max_chars=1000, overlap=100)
+    assert len(chunks) >= 3
+    assert all(len(c) <= 1000 for c in chunks)
+
+
 def test_paragraphs_are_packed_up_to_limit():
     text = "\n\n".join(["a" * 300, "b" * 300, "c" * 300])
     chunks = chunk_text(text, max_chars=700, overlap=50)
