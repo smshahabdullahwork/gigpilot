@@ -92,19 +92,12 @@ See [docs/deploy.md](docs/deploy.md) for Docker, running without Docker, optiona
 backend/     FastAPI app, tests, config
 web/         Next.js dashboard
 extension/   Chrome MV3 capture extension
-docs/        Architecture notes
+docs/        Architecture, deploy guide, roadmap
 ```
 
-## Roadmap
+## Status
 
-- [x] Project scaffold, health endpoint, tests, CI
-- [x] LLM layer with a fake provider, data models and Alembic migrations
-- [x] Job capture API: `POST /jobs` with platform detection and dedupe, `GET /jobs` with filters
-- [x] Job parser: regex pre-pass plus LLM extraction into structured fields
-- [x] Portfolio ingestion: CV PDF, markdown notes and GitHub READMEs chunked into local Chroma, `GET /profile/search`
-- [ ] Next: scoring, red flags, proposals, dashboard, extension
-
-Full plan: [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 1.0.0. See [CHANGELOG.md](CHANGELOG.md) for what is included and its known limits, and [docs/ROADMAP.md](docs/ROADMAP.md) for how it was built.
 
 ## License
 
