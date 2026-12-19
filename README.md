@@ -73,11 +73,24 @@ docker compose up --build
 
 Open http://localhost:3000 for the dashboard and http://localhost:8000/docs for the API. Data lives in the `gigpilot-data` volume. If port 8000 or 3000 is taken, set `API_PORT` / `WEB_PORT` (the dashboard still calls the API at `localhost:8000`, so rebuild web with `NEXT_PUBLIC_API_URL` if you move the API port). To use a real provider, put your keys in a `.env` file and run with `DEMO_MODE=false`. Without Docker, `DEMO_MODE=true` plus `make seed` (or `.\tasks.ps1 seed`) does the same locally.
 
+## Capture extension
+
+1. Open `chrome://extensions`, turn on Developer mode and choose "Load unpacked".
+2. Select the `extension/` folder.
+3. Open the extension's options page and set the API address (default `http://localhost:8000`).
+4. On an Upwork, LinkedIn or Fiverr job page, click the extension and press "Capture job".
+
+It only reads the page you are viewing, when you click. No background scraping.
+
+## Deploying
+
+See [docs/deploy.md](docs/deploy.md) for Docker, running without Docker, optional integrations, backups and keeping the app private.
+
 ## Project structure
 
 ```
 backend/     FastAPI app, tests, config
-web/         Next.js dashboard (placeholder)
+web/         Next.js dashboard
 extension/   Chrome MV3 capture extension
 docs/        Architecture notes
 ```
