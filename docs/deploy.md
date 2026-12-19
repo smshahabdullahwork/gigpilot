@@ -61,3 +61,20 @@ All are off by default and need no setup for the demo.
 | PKR analytics | `PKR_RATES`, `CONNECT_PRICE_USD` |
 
 The Gmail consent flow is done once outside the app; put the resulting refresh token in `.env`.
+
+## Keeping it private
+
+There is no login. Bind the API to `127.0.0.1` (the default for local runs) or put it behind a VPN or a reverse proxy with authentication before exposing it. Never publish port 8000 or 3000 to the open internet.
+
+## Backups
+
+Everything lives in the `gigpilot-data` volume (or `DATABASE_URL` and `CHROMA_PATH` when running locally). Copy the SQLite file and the Chroma folder to back up. The Chroma index can always be rebuilt by re-uploading your CV and notes.
+
+## Updating
+
+```bash
+git pull
+docker compose up --build
+```
+
+Without Docker, run `uv sync` in `backend/`, then `alembic upgrade head` if you use migrations.
