@@ -20,3 +20,26 @@ GEMINI_API_KEY=your-key
 ```
 
 Then run `docker compose up --build` again. Every setting is documented in `.env.example`.
+
+## Without Docker
+
+Backend (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+cd backend
+uv sync
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Dashboard (Node 20+):
+
+```bash
+cd web
+npm ci
+NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build
+npm start
+```
+
+`NEXT_PUBLIC_API_URL` is baked in at build time, so rebuild the dashboard if the API address changes.
+
+For a database managed by Alembic, set `DB_AUTO_CREATE=false` and run `uv run alembic upgrade head` before starting the API.
