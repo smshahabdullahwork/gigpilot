@@ -8,13 +8,17 @@ AI copilot for freelancers: captures jobs from Upwork, Fiverr and LinkedIn, scor
 
 Freelancers in Pakistan spend hours scrolling job boards and writing proposals that never get read, while scam postings waste even more time. Upwork's RSS feeds are gone, and scraping the sites breaks their terms of service. So GigPilot captures jobs the safe way: a browser extension that reads pages you are already viewing, plus parsing of email alerts.
 
-## Planned features
+## Features
 
-- Job capture from Upwork, Fiverr and LinkedIn (extension and email alerts)
-- Job scoring against your skills and rates
-- Scam and red-flag detection
-- Proposal drafts grounded in your own portfolio
-- A critic pass, then human approval before anything is sent
+- Job capture from Upwork, Fiverr and LinkedIn (Chrome extension, Gmail alerts, or paste)
+- Job scoring against your own portfolio, with a reason for every score
+- Scam and red-flag detection with low, medium and high severity
+- Proposal drafts grounded in your own projects, checked by a critic and revised up to twice
+- Roman-Urdu briefs, a job explained in simple Urdu, and interview prep
+- Approval queue: nothing is marked sent until you approve it
+- Analytics: win rate, reply rate by niche, connects ROI, earnings in PKR
+- Telegram alerts for strong jobs, LLM cost tracking and a prompt cache
+- Demo mode that runs with no API key
 
 ## Tech stack
 
