@@ -24,6 +24,21 @@ Freelancers in Pakistan spend hours scrolling job boards and writing proposals t
 
 Python, FastAPI, LangGraph, Chroma, Next.js, Chrome MV3 extension. LLM provider is configurable (Gemini, Groq, Anthropic, OpenAI).
 
+## How it works
+
+```mermaid
+flowchart LR
+    A[Capture<br/>extension / email / paste] --> B[Parse]
+    B --> C[Score]
+    C --> D[Red-flag check]
+    D --> E[Proposal writer]
+    E --> F[Critic]
+    F -- needs work --> E
+    F --> G[Human approval]
+```
+
+More detail in [docs/architecture.md](docs/architecture.md).
+
 ## Quick start (backend)
 
 Install [uv](https://docs.astral.sh/uv/) first.
