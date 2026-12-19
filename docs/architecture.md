@@ -11,17 +11,19 @@ GigPilot captures freelance jobs, scores them, checks for scams, and drafts prop
 - **Chroma:** vector store over the user's portfolio, used to ground proposals.
 - **Next.js dashboard:** review jobs, edit drafts, approve.
 
-## Planned flow
+## Flow
 
 ```mermaid
 flowchart LR
-    A[Capture<br/>extension / email] --> B[Parse]
+    A[Capture<br/>extension / email / paste] --> B[Parse]
     B --> C[Score]
     C --> D[Red-flag check]
     D --> E[Proposal writer]
     E --> F[Critic]
+    F -- needs work, max 2 loops --> E
     F --> G[Human approval]
-    F -- needs work --> E
+    G --> H[Sent, replied, hired]
+    H --> I[Analytics]
 ```
 
 ## Ingest
