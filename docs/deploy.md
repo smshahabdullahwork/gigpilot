@@ -43,3 +43,21 @@ npm start
 `NEXT_PUBLIC_API_URL` is baked in at build time, so rebuild the dashboard if the API address changes.
 
 For a database managed by Alembic, set `DB_AUTO_CREATE=false` and run `uv run alembic upgrade head` before starting the API.
+
+## Ports and the dashboard address
+
+If port 8000 or 3000 is taken, set `API_PORT` / `WEB_PORT` for Compose. The dashboard calls the API at `localhost:8000`, so if you move the API port, rebuild the web image with a matching `NEXT_PUBLIC_API_URL`.
+
+## Optional integrations
+
+All are off by default and need no setup for the demo.
+
+| Feature | Settings |
+| --- | --- |
+| Gmail job alerts | `GMAIL_ENABLED`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` |
+| Telegram alerts | `TELEGRAM_ENABLED`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `NOTIFY_MIN_SCORE` |
+| Real embeddings | `EMBEDDING_PROVIDER` (`gemini` or `openai`), `EMBEDDING_MODEL` |
+| Cost tracking | `LLM_PRICES`, `LLM_CACHE_ENABLED`, `LLM_CACHE_TTL_HOURS` |
+| PKR analytics | `PKR_RATES`, `CONNECT_PRICE_USD` |
+
+The Gmail consent flow is done once outside the app; put the resulting refresh token in `.env`.
